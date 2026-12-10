@@ -719,7 +719,7 @@
     $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
     $("[data-friends-note]").textContent = data.friends.earned_kop > 0
       ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
-      : "Приглашайте друзей и получайте бонус с их оплат";
+      : "Приглашайте друзей по ссылке бота — начисления учитываются автоматически";
   }
 
   async function startTrial(button) {
@@ -1235,8 +1235,6 @@
     }
   }
 
-  const siteInvite = () => `${location.origin}${pagePath("register")}?ref=${encodeURIComponent((friends.data.link.match(/ref_(.+)$/) || [])[1] || "")}`;
-
   async function renderFriends() {
     try {
       if (!friends.data) friends.data = await api("/api/partner");
@@ -1256,7 +1254,6 @@
   }
   $("[data-fr-share]").addEventListener("click", () => share(friends.data.link, "Попробуй ByMeVPN: подключение за минуту, три дня бесплатно."));
   $("[data-fr-copy]").addEventListener("click", (event) => copy(friends.data.link, "Ссылка скопирована", event.currentTarget));
-  $("[data-fr-copy-site]").addEventListener("click", () => copy(siteInvite(), "Ссылка на сайт скопирована"));
 
   // --- Подарки
 
