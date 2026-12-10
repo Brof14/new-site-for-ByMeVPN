@@ -207,7 +207,7 @@ export function PricesSection({ isHoliday, frogSrc }: PricesSectionProps) {
               <i className="tier__face tier__face--gold" />
               <div className="tier__top">
                 <span className="logo">
-                  Largo<span>VPN</span>
+                  ByMe<span>VPN</span>
                 </span>
                 <small data-tier-name>{TIER_NAMES[tier]}</small>
               </div>
@@ -249,7 +249,7 @@ export function PricesSection({ isHoliday, frogSrc }: PricesSectionProps) {
       </ul>
 
       <div className="prices__cta" data-reveal>
-        <a className="btn" href="https://t.me/largovpnsbot?start=site">
+        <a className="btn" href="https://t.me/ByMeVPNbot?start=site">
           Выбрать срок в&nbsp;боте
         </a>
         <a className="link" href="/my/pay">
