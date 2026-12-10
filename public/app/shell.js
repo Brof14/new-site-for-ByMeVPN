@@ -42,7 +42,7 @@
   const backButton = element("button", "demo-bar__back", "‹ Назад");
   backButton.type = "button";
   backButton.hidden = true;
-  const label = element("span", "demo-bar__label", mode === "demo" ? "Демо · пример данных" : "LargoVPN");
+  const label = element("span", "demo-bar__label", mode === "demo" ? "Демо · пример данных" : "ByMeVPN");
   const settingsButton = element("button", "demo-bar__more", "⋯");
   settingsButton.type = "button";
   settingsButton.hidden = true;
