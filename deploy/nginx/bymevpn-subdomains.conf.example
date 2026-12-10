@@ -4,8 +4,18 @@
 # Replace example hostnames and the dist root with the actual deployment values.
 # Keep the existing TLS certificate and backend security settings.
 
+# Main host (bymevpn.duckdns.org): add these inside the existing HTTPS server block.
+# root /var/www/bymevpn-site/dist;
+# location = /my { return 301 /my/; }
+# location ^~ /my/ {
+#     try_files $uri $uri/ /my/index.html;
+# }
+
 # my.example.com
 # root /var/www/bymevpn-site/dist;
+# location = / {
+#     rewrite ^ /my/index.html last;
+# }
 # location ^~ /api/ {
 #     proxy_pass http://127.0.0.1:8080;
 #     proxy_http_version 1.1;
@@ -20,6 +30,9 @@
 
 # app.example.com
 # root /var/www/bymevpn-site/dist;
+# location = / {
+#     rewrite ^ /app/index.html last;
+# }
 # location ^~ /api/ {
 #     proxy_pass http://127.0.0.1:8080;
 #     proxy_http_version 1.1;
@@ -32,10 +45,5 @@
 #     try_files $uri $uri/ /app/index.html;
 # }
 
-# Main host (bymevpn.duckdns.org): add only this cabinet fallback:
-# location ^~ /my/ {
-#     try_files $uri $uri/ /my/index.html;
-# }
-#
 # Do not replace the existing /app/ route on the main host: the bot backend
 # already uses it for the Android installer/update page.
