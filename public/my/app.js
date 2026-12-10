@@ -41,17 +41,84 @@
     node.raf = requestAnimationFrame(tick);
   }
 
-  async function api(path, body) {
+  const WEB_API = "/api/v1/web";
+  const CHECKOUT_REQUEST_KEY = "bymevpn-web:checkout-request";
+  let refreshInFlight = null;
+
+  function resolveApiPath(path, body) {
+    if (path === "/api/web/login") {
+      return body === undefined
+        ? `${WEB_API}/auth/telegram/check-session?token=${encodeURIComponent(state.tgToken || "")}`
+        : `${WEB_API}/auth/telegram/create-session`;
+    }
+    if (path === "/api/web/logout") return `${WEB_API}/auth/logout`;
+    if (path === "/api/auth/login") return `${WEB_API}/auth/login`;
+    if (path === "/api/auth/register") return `${WEB_API}/auth/register`;
+    if (path === "/api/auth/reset") return `${WEB_API}/auth/password-reset/request`;
+    if (path === "/api/auth/reset/confirm") return `${WEB_API}/auth/password-reset/confirm`;
+    if (path === "/api/auth/profile") return `${WEB_API}/profile`;
+    if (path === "/api/me") return `${WEB_API}/bootstrap`;
+    if (path === "/api/devices") return `${WEB_API}/devices`;
+    if (path === "/api/tariffs") return `${WEB_API}/plans`;
+    if (path === "/api/quote") return `${WEB_API}/quote`;
+    if (path === "/api/checkout") return `${WEB_API}/payment/create`;
+    if (path === "/api/payments") return `${WEB_API}/payment/history`;
+    if (path === "/api/partner") return `${WEB_API}/partner`;
+    if (path === "/api/trial") return `${WEB_API}/subscription/trial`;
+    if (path === "/api/connection") return `${WEB_API}/connection`;
+    const unlink = path.match(/^\\/api\\/devices\\/([^/]+)\\/unlink$/);
+    if (unlink) return `${WEB_API}/devices/${unlink[1]}/unlink`;
+    return path;
+  }
+
+  async function refreshWebSession() {
+    if (!refreshInFlight) {
+      refreshInFlight = fetch(`${WEB_API}/auth/refresh`, {
+        method: "POST",
+        cache: "no-store",
+        credentials: "same-origin",
+      }).then((response) => response.ok).catch(() => false).finally(() => {
+        refreshInFlight = null;
+      });
+    }
+    return refreshInFlight;
+  }
+
+  async function api(path, body, allowRefresh = true) {
+    let target = resolveApiPath(path, body);
+    let payload = body;
+
+    if (path === "/api/checkout" && body) {
+      const provider = body.method === "crypto" ? "crypto" : "yookassa";
+      const requestKey = `${body.code}|${body.devices || 2}|${provider}`;
+      let saved = memo(CHECKOUT_REQUEST_KEY);
+      if (!saved || saved.key !== requestKey) {
+        const requestId = `web_${crypto.randomUUID().replace(/-/g, "")}`;
+        saved = { key: requestKey, request_id: requestId };
+        memo(CHECKOUT_REQUEST_KEY, saved);
+      }
+      payload = {
+        code: body.code,
+        devices: body.devices || 2,
+        provider,
+        request_id: saved.request_id,
+      };
+    }
+
     let response;
     try {
-      response = await fetch(path, {
+      response = await fetch(target, {
         method: body === undefined ? "GET" : "POST",
-        headers: { Authorization: "Web", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: body === undefined ? {} : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(payload),
         cache: "no-store",
         credentials: "same-origin",
       });
-    } catch (_) {
+      if (response.status === 401 && allowRefresh && target !== `${WEB_API}/auth/refresh`) {
+        if (await refreshWebSession()) return api(path, body, false);
+      }
+    } catch (failure) {
+      if (failure && failure.status !== undefined) throw failure;
       throw Object.assign(new Error("Нет связи. Проверьте интернет и попробуйте ещё раз."), { status: 0 });
     }
     const data = await response.json().catch(() => ({}));
