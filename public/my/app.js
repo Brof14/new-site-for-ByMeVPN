@@ -49,6 +49,7 @@
   function resolveApiPath(path, body) {
     if (path === "/api/web/login") return `${WEB_API}/auth/telegram/create-session`;
     if (path === "/api/web/login/check") return `${WEB_API}/auth/telegram/check-session`;
+    if (path === "/api/web/login/qr") return `${WEB_API}/auth/telegram/qr`;
     if (path === "/api/web/logout") return `${WEB_API}/auth/logout`;
     if (path === "/api/auth/login") return `${WEB_API}/auth/login`;
     if (path === "/api/auth/register") return `${WEB_API}/auth/register`;
@@ -439,6 +440,17 @@
       tgLink.href = data.bot_url;
       state.tgUntil = Date.now() + 10 * 60 * 1000;
       $("[data-tg-qr]").hidden = true;
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        try {
+          const qr = await api("/api/web/login/qr", { token: data.session_token });
+          if (qr.qr_svg) {
+            $("[data-tg-qr-img]").innerHTML = qr.qr_svg;
+            $("[data-tg-qr]").hidden = false;
+          }
+        } catch (_) {
+          $("[data-tg-qr]").hidden = true;
+        }
+      }
     } catch (failure) {
       $("[data-error]", tgStep).textContent = failure.message;
     } finally {
