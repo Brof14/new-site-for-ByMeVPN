@@ -16,6 +16,12 @@ BYMEVPN_ALLOWED_HOSTS=bymevpn.duckdns.org,my.example.com,app.example.com npm run
 
 Для `npm run preview` используется та же переменная. Без неё разрешены `bymevpn.duckdns.org`, `my.bymevpn.duckdns.org` и `app.bymevpn.duckdns.org`.
 
+### Авторизация и тестовые данные
+
+Локальный mock API включается только явным флагом `BYMEVPN_ENABLE_MOCK_API=1`. Он предназначен для проверки отдельных экранов и не является backend-сервисом. Mock API не должен подтверждать вход, создавать сессии, принимать пароли или имитировать успешную оплату. Эндпоинты авторизации в нём возвращают ошибку `503`.
+
+В production mock API не включается. В этом репозитории нет реализации backend авторизации, аккаунтов и платежей: запросы `/api/*` должны проксироваться на действующий backend ByMeVPN. До подключения и проверки этого backend личный кабинет нельзя публиковать как работающий сервис. Не включайте `BYMEVPN_ENABLE_MOCK_API=1` на публичном сервере.
+
 ## Production reverse proxy
 
 Vite middleware не заменяет правила production reverse proxy. Если `dist/` раздаётся Nginx, настройте fallback по Host:
