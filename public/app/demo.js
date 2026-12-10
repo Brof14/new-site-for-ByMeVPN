@@ -8,7 +8,7 @@
   const shell = window.LargoShell;
   if (!shell || shell.mode !== "demo") return;
 
-  const BOT = "https://t.me/largovpnsbot?start=site";
+  const BOT = "https://t.me/ByMeVPNbot?start=site";
   const DAY = 86400000;
   const now = Date.now();
   const iso = (shift) => new Date(now + shift).toISOString();
@@ -21,14 +21,14 @@
     { key: "mac", name: "MacBook Air (macOS 26)", platform: "macOS", added_at: iso(-12 * DAY), seen_at: iso(-2 * DAY) },
   ];
   const me = {
-    bot: "largovpnsbot", balance_kop: 34000, paid_count: 3, trial_available: false, unread: 2, month_rub: 129,
+    bot: "ByMeVPNbot", balance_kop: 34000, paid_count: 3, trial_available: false, unread: 2, month_rub: 129,
     friends: { invited: 2, earned_kop: 4800 },
     settings: { reminders: "all", tz_offset: -new Date().getTimezoneOffset() },
     subscription: {
       status: "active", expire_at: iso(27 * DAY + 3 * 3600000), days_left: 27, devices: devices.length, devices_limit: 3,
       platforms: devices.map((device) => device.platform), renew_soon: false, period_days: 90, tier: "green",
       last_plan: { code: "m3", title: "3 месяца", rub: 349 },
-      // До первого праздника «N дней с LargoVPN» далеко: гостю демо он ни к чему
+      // До первого праздника «N дней с ByMeVPN» далеко: гостю демо он ни к чему
       days_with_us: 12, since: iso(-12 * DAY),
       url: BOT, // Вместо ссылки подписки: копия ссылки и QR ведут в бота
     },
@@ -54,7 +54,7 @@
     { id: 1, title: "Пополнение баланса на 300 ₽", method: "СБП или криптовалюта", amount: "300 RUB", created_at: iso(-41 * DAY), refunded: false },
   ];
   const partner = { link: BOT, invited: 2, paying: 1, partner_kop: 4800, hold_kop: 0, percent: 50, hold_days: 21, min_stars: 1000, min_withdraw_kop: 131000, partner_stars: 36 };
-  const NOT_HERE = "Это демо: здесь ничего не оплачивается и не подключается. Всё по-настоящему — в боте @largovpnsbot.";
+  const NOT_HERE = "Это демо: здесь ничего не оплачивается и не подключается. Всё по-настоящему — в боте @ByMeVPNbot.";
 
   // Расчёт цены как на сервере (bot/services/checkout.py): места по 29 ₽ в месяц, комиссия
   // Platega ×1,08, RollyPay ÷0,91 вверх до копейки. В демо подписка действует ещё 12 дней
@@ -167,11 +167,11 @@
   openBot.href = BOT;
   shell.bar.append(openBot);
   shell.open = (url) => {
-    if (url.includes("/happ.html")) shell.tell("В демо приложение не подключается. Подключиться можно в боте @largovpnsbot.");
+    if (url.includes("/happ.html")) shell.tell("В демо приложение не подключается. Подключиться можно в боте @ByMeVPNbot.");
     else window.open(url, "_blank", "noopener");
   };
   shell.openTelegram = (url) => {
-    if (url.startsWith("https://t.me/largovpnsbot")) window.open(url, "_blank", "noopener");
+    if (url.startsWith("https://t.me/ByMeVPNbot")) window.open(url, "_blank", "noopener");
     else shell.tell("В демо поделиться нельзя: это пример данных.");
   };
 })();
