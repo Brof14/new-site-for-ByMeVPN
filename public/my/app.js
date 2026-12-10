@@ -1,4 +1,4 @@
-/* Личный кабинет LargoVPN (my.<домен>): вход, регистрация, код из письма, сброс пароля, вход через
+/* Личный кабинет ByMeVPN (my.<домен>): вход, регистрация, код из письма, сброс пароля, вход через
    Telegram. Сервер — web/api.py и общий API мини-приложения. Каждый запрос несёт «Authorization: Web»,
    а сессия лежит в cookie, которую скрипт не видит (HttpOnly). */
 (() => {
@@ -69,7 +69,7 @@
       if (show && el.hidden) replay(el, "is-in");
       el.hidden = !show;
     }
-    if (name !== "home") document.title = name === "auth" ? `${state.mode === "register" ? "Регистрация" : "Вход"} — LargoVPN` : "LargoVPN";
+    if (name !== "home") document.title = name === "auth" ? `${state.mode === "register" ? "Регистрация" : "Вход"} — ByMeVPN` : "ByMeVPN";
   }
 
   // --- Шаги входа. Адрес страницы меняется вместе с шагом: «Назад» браузера возвращает на прошлый
@@ -116,8 +116,8 @@
       el.classList.toggle("is-closed", closed);
       el.inert = closed;
     }
-    document.title = `${mode === "register" ? "Регистрация" : "Вход"} — LargoVPN`;
-    $("[data-title]").textContent = mode === "login" ? "Вход в LargoVPN" : "Регистрация";
+    document.title = `${mode === "register" ? "Регистрация" : "Вход"} — ByMeVPN`;
+    $("[data-title]").textContent = mode === "login" ? "Вход в ByMeVPN" : "Регистрация";
     $("[data-lead]").textContent = mode === "login"
       ? "Подписка, оплата и устройства без Telegram"
       : "Почта и пароль — и кабинет готов. Пробный период доступен при входе через Telegram";
@@ -478,7 +478,7 @@
     }
     for (const link of $$("[data-tab-of]")) link.toggleAttribute("aria-current", link.dataset.tabOf === page);
     shownPage = page;
-    document.title = `${TITLES[page] || "Кабинет"} — LargoVPN`;
+    document.title = `${TITLES[page] || "Кабинет"} — ByMeVPN`;
     slideAll();
     if (page === "soon") $("[data-soon-title]").textContent = SOON[pathname] || "";
     if (page === "connect") renderConnect();
@@ -1178,13 +1178,13 @@
       }
     }
   }
-  $("[data-fr-share]").addEventListener("click", () => share(friends.data.link, "Попробуй LargoVPN: подключение за минуту, три дня бесплатно."));
+  $("[data-fr-share]").addEventListener("click", () => share(friends.data.link, "Попробуй ByMeVPN: подключение за минуту, три дня бесплатно."));
   $("[data-fr-copy]").addEventListener("click", (event) => copy(friends.data.link, "Ссылка скопирована", event.currentTarget));
   $("[data-fr-copy-site]").addEventListener("click", () => copy(siteInvite(), "Ссылка на сайт скопирована"));
 
   // --- Подарки
 
-  const DESIGNS = [["largo", "LargoVPN"], ["birthday", "С днём рождения"], ["thanks", "Спасибо"], ["friend", "Другу"]];
+  const DESIGNS = [["largo", "ByMeVPN"], ["birthday", "С днём рождения"], ["thanks", "Спасибо"], ["friend", "Другу"]];
   const gift = { design: "largo", term: "m3", items: null, devices: null };
   // Что дарим сейчас: срок и на сколько устройств карта (места сверху базовых)
   const giftItem = { code: "gift:m3", devices: null };
@@ -1264,7 +1264,7 @@
       const site = `${location.origin}/my/gift#${item.code}`;
       const buttons = el("div", { class: "tile__btns" });
       const send = el("button", { class: "btn btn--small", type: "button" }, "Отправить");
-      send.addEventListener("click", () => share(site, "Дарю тебе подписку LargoVPN! Открой подарок:"));
+      send.addEventListener("click", () => share(site, "Дарю тебе подписку ByMeVPN! Открой подарок:"));
       const tg = el("button", { class: "btn btn--small btn--ghost", type: "button" }, "Ссылка для Telegram");
       tg.addEventListener("click", () => copy(item.link, "Ссылка для Telegram скопирована", tg));
       buttons.append(send, tg);
@@ -1357,7 +1357,7 @@
       pay.tariffs = tariffs;
       const term = (tariffs.tariffs.find((plan) => plan.title === card.title) || {}).code || "m3";
       $("[data-open-card]").src = cardImage(card.design, term);
-      $("[data-open-title]").textContent = card.mine ? "Ваша подарочная карта" : "Вам подарили LargoVPN";
+      $("[data-open-title]").textContent = card.mine ? "Ваша подарочная карта" : "Вам подарили ByMeVPN";
       const msg = $("[data-open-msg]");
       msg.hidden = !card.message;
       msg.textContent = card.message ? `«${card.message}»` : "";
@@ -1512,7 +1512,7 @@
         if (m.days) parts.push(`подписка ${m.days} ${plural(m.days, "день", "дня", "дней")} — дни сложатся`);
         if (m.balance_kop) parts.push(`баланс ${rub(m.balance_kop).replace(" ₽", "\u00a0₽")}`);
         if (m.replaced_email) parts.push(`вход по почте ${m.email} вместо ${m.replaced_email}`);
-        const text = `У почты ${m.email} уже есть свой аккаунт LargoVPN. После объединения${parts.length ? ": " + parts.join(", ") : " он станет частью этого"}.`
+        const text = `У почты ${m.email} уже есть свой аккаунт ByMeVPN. После объединения${parts.length ? ": " + parts.join(", ") : " он станет частью этого"}.`
           + (m.relink ? " Подписка станет одна: устройства, подключённые ко второй, нужно будет подключить заново." : "")
           + " Отменить нельзя.";
         emailCodeForm.hidden = true;
