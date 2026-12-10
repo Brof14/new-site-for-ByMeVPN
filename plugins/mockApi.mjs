@@ -1,4 +1,4 @@
-// Mock-API личного кабинета LargoVPN для локальной копии сайта.
+// Mock-API личного кабинета ByMeVPN для локальной копии сайта.
 // Плагин Vite: в dev- и preview-сервере отвечает на все пути /api/* демо-данными.
 // Остальные запросы не трогает. Без зависимостей, чистый ESM.
 
@@ -20,15 +20,15 @@ const GIFTS = [
     title: "3 месяца",
     design: "birthday",
     message: "С днём рождения! Пусть всё работает с первого раза",
-    link: "https://t.me/largovpnsbot?start=site",
+    link: "https://t.me/ByMeVPNbot",
   },
 ];
 
 const QR_SVG = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 440 440" role="img" aria-label="LargoVPN">',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 440 440" role="img" aria-label="ByMeVPN">',
   '<rect x="0" y="0" width="440" height="440" fill="#ffffff"/>',
   '<rect x="8" y="8" width="424" height="424" fill="none" stroke="#000000" stroke-width="4"/>',
-  '<text x="220" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" fill="#000000">LargoVPN</text>',
+  '<text x="220" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" fill="#000000">ByMeVPN</text>',
   "</svg>",
 ].join("");
 
@@ -78,11 +78,11 @@ function readBody(req) {
 
 function hasSession(req) {
   const cookie = String(req.headers?.cookie || "");
-  return cookie.split(";").some((part) => part.trim().startsWith("largo_web="));
+  return cookie.split(";").some((part) => part.trim().startsWith("bymevpn_demo_web="));
 }
 
 function setCookie(res, value, maxAge) {
-  const attrs = ["largo_web=" + value, "Path=/", "SameSite=Lax"];
+  const attrs = ["bymevpn_demo_web=" + value, "Path=/", "SameSite=Lax"];
   if (maxAge !== undefined) attrs.push("Max-Age=" + maxAge);
   res.setHeader("Set-Cookie", attrs.join("; "));
 }
@@ -113,7 +113,7 @@ export function mockApiPlugin() {
   };
 
   const meData = () => ({
-    bot: "largovpnsbot",
+    bot: "bymevpnbot",
     balance_kop: 34000,
     paid_count: 3,
     trial_available: false,
@@ -134,7 +134,7 @@ export function mockApiPlugin() {
       last_plan: { code: "m3", title: "3 месяца", rub: 349 },
       days_with_us: 12,
       since: iso(-12 * DAY),
-      url: "https://t.me/largovpnsbot?start=site",
+      url: "https://t.me/ByMeVPNbot",
     },
   });
 
@@ -218,7 +218,7 @@ export function mockApiPlugin() {
     // --- Вход через Telegram: через 3 секунды после запроса ссылки вход считается подтверждённым.
     if (pathname === "/api/web/login" && method === "POST") {
       if (!webLoginStartedAt) webLoginStartedAt = Date.now();
-      sendJson(res, 200, { status: "pending", url: "https://t.me/largovpnsbot?start=web", expires_in: 600 });
+      sendJson(res, 200, { status: "pending", url: "https://t.me/ByMeVPNbot", expires_in: 600 });
       return;
     }
     if (pathname === "/api/web/login" && method === "GET") {
@@ -227,7 +227,7 @@ export function mockApiPlugin() {
         setCookie(res, "demo");
         sendJson(res, 200, { status: "active" });
       } else {
-        sendJson(res, 200, { status: "pending", url: "https://t.me/largovpnsbot?start=web", expires_in: 600 });
+        sendJson(res, 200, { status: "pending", url: "https://t.me/ByMeVPNbot", expires_in: 600 });
       }
       return;
     }
@@ -289,7 +289,7 @@ export function mockApiPlugin() {
         ok: true,
         token: "demo-link",
         expires_in: 600,
-        url: "https://t.me/largovpnsbot?start=link",
+        url: "https://t.me/ByMeVPNbot",
         qr: QR_SVG,
       });
       return;
@@ -338,7 +338,7 @@ export function mockApiPlugin() {
       }
       sendJson(res, 200, {
         email: "user@example.com",
-        telegram: { id: 123456789, username: "largovpnsbot", first_name: "Арсений" },
+        telegram: { id: 123456789, username: "bymevpnbot", first_name: "Арсений" },
         password: true,
       });
       return;
@@ -396,7 +396,7 @@ export function mockApiPlugin() {
         return;
       }
       const code = String(body.code || "").trim().toUpperCase();
-      if (code === "LARGO") {
+      if (code === "BYMEDEMO") {
         sendJson(res, 200, { ok: true, discount: 10, kind: "discount", value: 10 });
         return;
       }
@@ -422,7 +422,7 @@ export function mockApiPlugin() {
         return;
       }
       sendJson(res, 200, {
-        link: "https://t.me/largovpnsbot?start=partner",
+        link: "https://t.me/ByMeVPNbot",
         invited: 2,
         paying: 1,
         partner_kop: 4800,
