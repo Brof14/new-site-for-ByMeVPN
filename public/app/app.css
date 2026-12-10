@@ -731,7 +731,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 .gcard__stripe { flex: none; height: 38px; margin: 0 -18px; background: rgba(0, 0, 0, .75); }
 /* Пожелание написано от руки, как на открытке */
 .gcard__message { position: relative; margin-top: 12px; font: 600 clamp(20px, 6.2vw, 24px)/1.18 "Caveat", var(--sans); overflow-wrap: anywhere; }
-.gcard--largo { --card: radial-gradient(90% 120% at 100% 0%, rgba(107, 230, 188, .32), transparent 58%), linear-gradient(135deg, #158fff 0%, #123a58 46%, #0b1c2d 100%); }
+.gcard--byme { --card: radial-gradient(90% 120% at 100% 0%, rgba(107, 230, 188, .32), transparent 58%), linear-gradient(135deg, #158fff 0%, #123a58 46%, #0b1c2d 100%); }
 .gcard--birthday { --card: linear-gradient(135deg, #ff8a5c, #e8467a 56%, #8e3bd6); }
 .gcard--thanks { --card: linear-gradient(135deg, #5d43cf, #33246f 58%, #7d5df0); }
 .gcard--friend { --card: linear-gradient(135deg, #2a2620, #14120f 56%, #a9843e); }
