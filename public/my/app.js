@@ -41,17 +41,84 @@
     node.raf = requestAnimationFrame(tick);
   }
 
-  async function api(path, body) {
+  const WEB_API = "/api/v1/web";
+  const CHECKOUT_REQUEST_KEY = "bymevpn-web:checkout-request";
+  let refreshInFlight = null;
+  let volatileCheckoutRequest = null;
+
+  function resolveApiPath(path, body) {
+    if (path === "/api/web/login") return `${WEB_API}/auth/telegram/create-session`;
+    if (path === "/api/web/login/check") return `${WEB_API}/auth/telegram/check-session`;
+    if (path === "/api/web/login/qr") return `${WEB_API}/auth/telegram/qr`;
+    if (path === "/api/web/logout") return `${WEB_API}/auth/logout`;
+    if (path === "/api/auth/login") return `${WEB_API}/auth/login`;
+    if (path === "/api/auth/register") return `${WEB_API}/auth/register`;
+    if (path === "/api/auth/reset") return `${WEB_API}/auth/password-reset/request`;
+    if (path === "/api/auth/reset/confirm") return `${WEB_API}/auth/password-reset/confirm`;
+    if (path === "/api/auth/profile") return `${WEB_API}/profile`;
+    if (path === "/api/me") return `${WEB_API}/bootstrap`;
+    if (path === "/api/devices") return `${WEB_API}/devices`;
+    if (path === "/api/tariffs") return `${WEB_API}/plans`;
+    if (path === "/api/quote") return `${WEB_API}/quote`;
+    if (path === "/api/checkout") return `${WEB_API}/payment/create`;
+    if (path === "/api/payments") return `${WEB_API}/payment/history`;
+    if (path === "/api/partner") return `${WEB_API}/partner`;
+    if (path === "/api/trial") return `${WEB_API}/subscription/trial`;
+    if (path === "/api/connection") return `${WEB_API}/connection`;
+    const unlink = path.match(/^\/api\/devices\/([^/]+)\/unlink$/);
+    if (unlink) return `${WEB_API}/devices/${unlink[1]}/unlink`;
+    return path;
+  }
+
+  async function refreshWebSession() {
+    if (!refreshInFlight) {
+      refreshInFlight = fetch(`${WEB_API}/auth/refresh`, {
+        method: "POST",
+        cache: "no-store",
+        credentials: "same-origin",
+      }).then((response) => response.ok).catch(() => false).finally(() => {
+        refreshInFlight = null;
+      });
+    }
+    return refreshInFlight;
+  }
+
+  async function api(path, body, allowRefresh = true) {
+    let target = resolveApiPath(path, body);
+    let payload = body;
+
+    if (path === "/api/checkout" && body) {
+      const provider = body.method === "crypto" ? "crypto" : "yookassa";
+      const requestKey = `${body.code}|${body.devices || 2}|${provider}`;
+      let saved = memo(CHECKOUT_REQUEST_KEY) || volatileCheckoutRequest;
+      if (!saved || saved.key !== requestKey) {
+        const requestId = `web_${crypto.randomUUID().replace(/-/g, "")}`;
+        saved = { key: requestKey, request_id: requestId };
+        volatileCheckoutRequest = saved;
+        memo(CHECKOUT_REQUEST_KEY, saved);
+      }
+      payload = {
+        code: body.code,
+        devices: body.devices || 2,
+        provider,
+        request_id: saved.request_id,
+      };
+    }
+
     let response;
     try {
-      response = await fetch(path, {
+      response = await fetch(target, {
         method: body === undefined ? "GET" : "POST",
-        headers: { Authorization: "Web", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: body === undefined ? {} : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(payload),
         cache: "no-store",
         credentials: "same-origin",
       });
-    } catch (_) {
+      if (response.status === 401 && allowRefresh && target !== `${WEB_API}/auth/refresh`) {
+        if (await refreshWebSession()) return api(path, body, false);
+      }
+    } catch (failure) {
+      if (failure && failure.status !== undefined) throw failure;
       throw Object.assign(new Error("Нет связи. Проверьте интернет и попробуйте ещё раз."), { status: 0 });
     }
     const data = await response.json().catch(() => ({}));
@@ -193,7 +260,7 @@
     const error = $("[data-error]", account);
     error.textContent = "";
     if (!email.value.trim()) return failed(account, new Error("Введите почту."), email);
-    if (password.value.length < 8 && state.mode === "register") return failed(account, new Error("Пароль — не короче 8 знаков."), password);
+    if (password.value.length < 10 && state.mode === "register") return failed(account, new Error("Пароль — не короче 10 знаков."), password);
     if (!password.value) return failed(account, new Error("Введите пароль."), password);
     if (state.mode === "register" && !consent.checked) return failed(account, new Error("Отметьте согласие с условиями."));
     const button = $("[data-submit]");
@@ -205,8 +272,13 @@
       } else {
         state.email = email.value.trim();
         state.password = password.value;
-        await sendSignup();
-        showCode();
+        const signup = await sendSignup();
+        if (signup.verification_required) {
+          state.password = "";
+          showCode();
+        } else {
+          await enter();
+        }
       }
     } catch (failure) {
       failed(account, failure, state.mode === "login" ? password : null);
@@ -217,7 +289,8 @@
 
   async function sendSignup() {
     const sent = await api("/api/auth/register", { email: state.email, password: state.password, consent: true });
-    resendTimer(sent.resend_in || 60);
+    if (sent.verification_required) resendTimer(0);
+    return sent;
   }
 
   // --- Код из письма
@@ -226,11 +299,13 @@
   const resend = $("[data-resend]");
 
   function showCode() {
-    $("[data-code-lead]").textContent = `Отправили код на ${state.email}. Если письма нет пару минут, загляните в «Спам»`;
+    $("[data-code-lead]").textContent = `Отправили письмо на ${state.email}. Откройте его и нажмите ссылку подтверждения. Затем вернитесь в кабинет и обновите страницу.`;
     codeForm.elements.code.value = "";
-    paintCode();
+    codeForm.elements.code.disabled = true;
+    otp.hidden = true;
+    $(".btn", codeForm).hidden = true;
+    resend.hidden = true;
     showStep("code");
-    codeForm.elements.code.focus();
   }
 
   // Клетки повторяют поле: цифра на месте, мигающая черта — где будет следующая
@@ -336,7 +411,7 @@
   reset.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = reset.elements.password;
-    if (field.value.length < 8) return failed(reset, new Error("Пароль — не короче 8 знаков."), field);
+    if (field.value.length < 10) return failed(reset, new Error("Пароль — не короче 10 знаков."), field);
     const button = $(".btn", reset);
     busy(button, true);
     try {
@@ -361,14 +436,19 @@
     tgLink.classList.add("is-busy");
     try {
       const data = await api("/api/web/login", {});
-      if (data.status === "active") return enter();
-      tgLink.href = data.url;
-      state.tgUntil = Date.now() + data.expires_in * 1000;
+      state.tgToken = data.session_token;
+      tgLink.href = data.bot_url;
+      state.tgUntil = Date.now() + 10 * 60 * 1000;
+      $("[data-tg-qr]").hidden = true;
       if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const svg = await fetch("/api/web/login/qr", { headers: { Authorization: "Web" }, cache: "no-store" });
-        if (svg.ok) {
-          $("[data-tg-qr-img]").innerHTML = await svg.text();
-          $("[data-tg-qr]").hidden = false;
+        try {
+          const qr = await api("/api/web/login/qr", { token: data.session_token });
+          if (qr.qr_svg) {
+            $("[data-tg-qr-img]").innerHTML = qr.qr_svg;
+            $("[data-tg-qr]").hidden = false;
+          }
+        } catch (_) {
+          $("[data-tg-qr]").hidden = true;
         }
       }
     } catch (failure) {
@@ -384,14 +464,14 @@
     if (tgStep.hidden || $('[data-screen="auth"]').hidden || state.tgBusy || document.visibilityState !== "visible") return;
     if (Date.now() > state.tgUntil) return startTelegram(); // ссылка живёт 10 минут
     try {
-      const { status } = await api("/api/web/login");
-      if (status === "active") await enter();
-      else if (status === "closed") await startTelegram();
+      const { status } = await api("/api/web/login/check", { token: state.tgToken });
+      if (status === "authenticated") await enter();
+      else if (status === "expired") await startTelegram();
     } catch (_) {
       // Нет связи — спросим в следующий раз
     }
   }
-  setInterval(checkTelegram, 2000);
+  setInterval(checkTelegram, 3000);
   document.addEventListener("visibilitychange", checkTelegram);
 
   // --- Кабинет: разделы — свои адреса, переход без перезагрузки
@@ -445,13 +525,12 @@
     const [profile, data] = await Promise.all([api("/api/auth/profile"), api("/api/me")]);
     me.profile = profile;
     me.data = data;
+    friends.data = null;
+    friends.qr = null;
     renderMe();
     renderHome();
     screen("home");
-    const pendingGift = memo(GIFT_KEY);
-    if (pendingGift && (AUTH_PATHS.has(location.pathname) || isRootPath())) {
-      history.replaceState({}, "", `${pagePath("gift")}#${pendingGift}`);
-    }
+    memo(GIFT_KEY, null);
     const currentPath = normalizePath(location.pathname);
     const path = AUTH_PATHS.has(currentPath) ? HOME : currentPath;
     route(path, { replace: true });
@@ -481,7 +560,12 @@
 
   function route(pathname, { replace = false, hash = location.hash.slice(1), back = false } = {}) {
     pathname = normalizePath(pathname);
-    const page = PAGE_OF_PATH[pathname] || "home";
+    let page = PAGE_OF_PATH[pathname] || "home";
+    if (page === "gifts" || page === "gift") {
+      page = "home";
+      pathname = HOME;
+      history.replaceState({}, "", HOME);
+    }
     const same = page === shownPage;
     if (shownPage && !same) scrolls.set(shownPage, window.scrollY);
     if (replace) history.replaceState({}, "", (PAGE_OF_PATH[pathname] ? pathname : HOME) + (hash ? `#${hash}` : ""));
@@ -562,7 +646,10 @@
     const { email, telegram } = me.profile;
     meButton.textContent = (email || "B").slice(0, 1).toUpperCase();
     $("[data-me-who]").textContent = email ? email : telegram ? "Вход через Telegram" : "";
-    $("[data-balance]").textContent = me.data.balance_kop > 0 ? rub(me.data.balance_kop) : "";
+    const friendsTab = $('[data-tab-of="friends"]');
+    if (friendsTab) friendsTab.style.display = telegram ? "" : "none";
+    const balanceLabel = $("[data-balance]");
+    if (balanceLabel) balanceLabel.textContent = me.data.balance_kop > 0 ? rub(me.data.balance_kop) : "";
   }
 
   // --- Главная
@@ -584,7 +671,7 @@
     const chip = $("[data-chip]");
     const days = $("[data-days]");
     const active = sub && sub.status === "active";
-    const trial = active && !sub.last_plan && sub.period_days <= 3;
+    const trial = active && sub.is_trial === true;
     card.classList.remove("is-silver", "is-gold", "is-off");
     if (active && sub.tier !== "green") card.classList.add(`is-${sub.tier}`);
     if (!active) card.classList.add("is-off");
@@ -627,7 +714,7 @@
       title.textContent = data.trial_available ? "Три дня бесплатно" : "Выберите срок";
       text.textContent = data.trial_available
         ? "Попробуйте все страны без оплаты. Подписка не продлевается сама."
-        : `Подписка от ${data.month_rub} ₽ в месяц: 3 устройства и трафик без лимита.`;
+        : `Подписка от ${data.month_rub} ₽ в месяц: 2 устройства и трафик без лимита.`;
       actions.replaceChildren(
         ...(data.trial_available ? [actionButton("Попробовать бесплатно", { onClick: startTrial })] : []),
         actionButton(`Выбрать срок${data.trial_available ? "" : ` от ${data.month_rub} ₽`}`, { href: pagePath("pay"), ghost: data.trial_available }),
@@ -638,19 +725,22 @@
     for (const button of $$("[data-copy]")) button.hidden = !sub;
 
     // Плитки
-    const limit = sub ? sub.devices_limit || 3 : 3;
+    const limit = sub ? sub.devices_limit || 2 : 2;
     const count = sub ? sub.devices : 0;
-    $("[data-dev-count]").textContent = `${count} из ${limit}`;
-    $("[data-dev-dots]").replaceChildren(...Array.from({ length: limit }, (_, i) => el("i", i < count ? {} : { class: "off" })));
-    $("[data-dev-names]").textContent = count ? "Посмотреть и отвязать" : "Пока ни одного";
-    countUp($("[data-bal]"), data.balance_kop, rubRolling(data.balance_kop));
-    const months = Math.floor(data.balance_kop / 100 / data.month_rub);
-    $("[data-bal-note]").textContent = months > 0 ? `Хватит на ${months} ${plural(months, "месяц", "месяца", "месяцев")}` : "Можно оплатить подписку";
-    const invited = data.friends.invited;
-    $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
-    $("[data-friends-note]").textContent = data.friends.earned_kop > 0
-      ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
-      : "Приглашайте друзей и получайте бонус с их оплат";
+    $("[data-dev-count]").textContent = count == null ? `— из ${limit}` : `${count} из ${limit}`;
+    $("[data-dev-dots]").replaceChildren(...Array.from({ length: limit }, (_, i) => el("i", count != null && i < count ? {} : { class: "off" })));
+    $("[data-dev-names]").textContent = count == null ? "Сверьте список в разделе «Подключение»" : count ? "Посмотреть и отвязать" : "Пока ни одного";
+    const friendsTile = $("[data-friends]")?.closest(".tile");
+    if (data.friends) {
+      const invited = data.friends.invited;
+      $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
+      $("[data-friends-note]").textContent = data.friends.earned_kop > 0
+        ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
+        : "Приглашайте друзей по ссылке бота — начисления учитываются автоматически";
+      if (friendsTile) friendsTile.style.display = "";
+    } else if (friendsTile) {
+      friendsTile.style.display = "none";
+    }
   }
 
   async function startTrial(button) {
@@ -679,10 +769,10 @@
     }
     try {
       if (!me.qr) {
-        const response = await fetch("/api/qr", { headers: { Authorization: "Web" }, cache: "no-store" });
-        if (!response.ok) return;
-        me.qr = await response.text();
+        const connection = await api("/api/connection");
+        me.qr = connection.qr_svg || null;
       }
+      if (!me.qr) return;
       $("[data-qr-img]", page).innerHTML = me.qr;
       box.hidden = false;
       const note = $("[data-qr-note]", page);
@@ -760,6 +850,7 @@
   });
 
   const tvForm = $("[data-tv-form]");
+  if (tvForm) tvForm.closest(".block")?.remove();
   tvForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = tvForm.elements.code;
@@ -795,7 +886,7 @@
     list.replaceChildren(...devices.map((device) => {
       const row = el("li");
       const about = el("div", {}, device.name);
-      about.append(el("small", {}, device.seen_at ? ago(device.seen_at) : `подключено ${dayMonth(device.added_at)}`));
+      about.append(el("small", {}, device.seen_at || "Подключено"));
       const unlink = el("button", { class: "unlink", type: "button" }, "Отвязать");
       unlink.addEventListener("click", async () => {
         const sure = await ask({
@@ -854,10 +945,13 @@
       const it = item();
       const range = state.quote && state.quote.devices;
       if (!it || !range) return;
-      const next = range.value + delta;
-      if (next < range.min || next > range.max) return;
+      const options = range.options || [range.min, 5, range.max];
+      const next = delta > 0
+        ? options.find((value) => value > range.value)
+        : [...options].reverse().find((value) => value < range.value);
+      if (next === undefined) return;
       it.devices = next;
-      root.querySelector("[data-pick-value]").textContent = String(range.total + delta);
+      root.querySelector("[data-pick-value]").textContent = String(next);
       load();
     }
     root.querySelector("[data-pick-less]").addEventListener("click", () => step(-1));
@@ -882,10 +976,6 @@
       note.textContent = quote.note || "";
       const rows = quote.lines.map((line) => [line.title, `${line.rub < 0 ? "−" : ""}${Math.abs(line.rub).toLocaleString("ru-RU")} ₽`, ""]);
       rows.push(["Итого", `${quote.rub.toLocaleString("ru-RU")} ₽`, "bill__total"]);
-      for (const [method, name] of [["platega", "Platega"], ["rollypay", "RollyPay"]]) {
-        const p = quote.pay[method];
-        if (p && data.methods[method]) rows.push([`${name}, с комиссией ${rub(p.fee_kop)}`, rub(p.total_kop), ""]);
-      }
       bill.replaceChildren(...rows.flatMap(([title, value, mark]) => {
         const dt = el("dt", mark ? { class: mark } : {}, title);
         const dd = el("dd", mark ? { class: mark } : {}, value);
@@ -917,7 +1007,8 @@
     }
     const data = pay.tariffs;
     const sub = subscription();
-    const last = sub && sub.last_plan ? sub.last_plan.code : "m3";
+    const rawLast = sub && sub.last_plan ? sub.last_plan.code : "3m";
+    const last = ({ "1m": "month", "3m": "m3", "6m": "m6", "12m": "m12" })[rawLast] || rawLast;
     if (!pay.item) pay.item = planItem(data.tariffs.find((plan) => plan.code === last) || data.tariffs[1] || data.tariffs[0]);
 
     $("[data-plans]").replaceChildren(...data.tariffs.map((plan) => {
@@ -925,7 +1016,7 @@
         type: "button", role: "radio", class: `plan card${plan.tier === "green" ? "" : ` is-${plan.tier}`}`,
         "aria-checked": String(pay.item.code === plan.code),
       });
-      button.append(el("span", { class: "plan__title" }, plan.title), el("span", { class: "plan__price" }, `${plan.rub.toLocaleString("ru-RU")} ₽`));
+      button.append(el("span", { class: "plan__title" }, plan.title), el("span", { class: "plan__price" }, `от ${plan.rub.toLocaleString("ru-RU")} ₽`));
       const foot = el("span", { class: "plan__foot" });
       foot.append(el("span", { class: "plan__per" }, plan.months > 1 ? `${plan.per_month} ₽/мес` : `${plan.days} дней`));
       if (plan.save > 0) foot.append(el("span", { class: "plan__save" }, `−${plan.save}%`));
@@ -934,8 +1025,8 @@
       return button;
     }));
     $("[data-plans-note]").textContent = sub && sub.status === "active"
-      ? "Новый срок добавится к оставшимся дням. Подписка не продлевается сама."
-      : "Чем дольше срок, тем дешевле месяц. Подписка не продлевается сама.";
+      ? "Новый срок добавится к оставшимся дням. Цена от тарифа на 2 устройства. Лимит — 2, 5 или 10 устройств, выберите в блоке оплаты."
+      : "Чем дольше срок, тем дешевле месяц. Цена от тарифа на 2 устройства; лимит можно изменить ниже.";
 
     const device = data.devices;
     $("[data-device-block]").hidden = !device.available && !device.reason;
@@ -987,13 +1078,13 @@
     // Два способа оплаты, человек выбирает сам: Platega — основной, RollyPay — второй. На кнопке —
     // сколько он заплатит вместе с комиссией платёжки; пока сервер не посчитал, платить нельзя
     const total = (method) => (quote && quote.pay[method] ? rub(quote.pay[method].total_kop) : "…");
-    const main = $('[data-pay="platega"]');
-    main.textContent = `Platega — основной · ${total("platega")}`;
-    main.hidden = !data.methods.platega;
+    const main = $('[data-pay="yookassa"]');
+    main.textContent = `YooKassa · ${total("yookassa")}`;
+    main.hidden = !data.methods.yookassa;
     main.disabled = !quote;
-    const second = $('[data-pay="rollypay"]');
-    second.textContent = `RollyPay · ${total("rollypay")}`;
-    second.hidden = !data.methods.rollypay;
+    const second = $('[data-pay="crypto"]');
+    second.textContent = `CryptoBot · ${total("crypto")}`;
+    second.hidden = !data.methods.crypto;
     second.disabled = !quote;
     const balance = $('[data-pay="balance"]');
     balance.hidden = item.kind === "topup" || data.balance_kop < sum * 100;
@@ -1008,6 +1099,7 @@
   });
 
   const topupForm = $("[data-topup-form]");
+  if (topupForm) topupForm.closest(".block")?.remove();
   topupForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const { min, max } = pay.tariffs.topup;
@@ -1029,12 +1121,10 @@
       error.textContent = "";
       busy(button, true);
       try {
-        const result = await api("/api/checkout", { code: item.code, method, devices: item.devices ?? null });
-        if (result.url) {
-          // Страница оплаты (Platega или RollyPay) — в этой же вкладке: окно, открытое после ответа
-          // сервера, Safari блокирует. Она вернёт на главную, и там будет видно, что оплата пришла
+        const result = await api("/api/checkout", { code: item.code, method, devices: item.devices ?? 2 });
+        if (result.payment_url) {
           memo(PAY_KEY, { until: Date.now() + 15 * 60 * 1000, paid: me.data.paid_count || 0, kind: item.kind, rub: item.rub, before: snapshot() });
-          location.assign(result.url);
+          location.assign(result.payment_url);
           return;
         }
         const before = snapshot();
@@ -1057,6 +1147,8 @@
     if (!saved || Date.now() > saved.until) return memo(PAY_KEY, null);
     if ((me.data.paid_count || 0) > saved.paid) {
       memo(PAY_KEY, null);
+      memo(CHECKOUT_REQUEST_KEY, null);
+      volatileCheckoutRequest = null;
       pay.tariffs = null;
       await celebrate(saved.kind || "plan", saved.before || null, false, saved.rub, "Оплата получена");
       return;
@@ -1069,6 +1161,7 @@
   }
 
   const promoForm = $("[data-promo-form]");
+  promoForm.hidden = true;
   promoForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = promoForm.elements.code;
@@ -1160,8 +1253,6 @@
     }
   }
 
-  const siteInvite = () => `${location.origin}${pagePath("register")}?ref=${encodeURIComponent((friends.data.link.match(/ref_(.+)$/) || [])[1] || "")}`;
-
   async function renderFriends() {
     try {
       if (!friends.data) friends.data = await api("/api/partner");
@@ -1170,31 +1261,31 @@
       return;
     }
     const data = friends.data;
+    if (data.available === false) {
+      $("[data-fr-invited]").textContent = "—";
+      $("[data-fr-paying]").textContent = "—";
+      $("[data-fr-earned]").textContent = "—";
+      $("[data-fr-hold]").textContent = "";
+      $("[data-fr-rule]").textContent = data.reason;
+      $("[data-fr-link]").textContent = "";
+      $("[data-fr-share]").hidden = true;
+      $("[data-fr-copy]").hidden = true;
+      $("[data-fr-qr]").hidden = true;
+      return;
+    }
+    $("[data-fr-share]").hidden = false;
+    $("[data-fr-copy]").hidden = false;
     countUp($("[data-fr-invited]"), data.invited);
     countUp($("[data-fr-paying]"), data.paying);
     countUp($("[data-fr-earned]"), data.partner_kop, rubRolling(data.partner_kop));
     $("[data-fr-hold]").textContent = data.hold_kop > 0 ? `ещё ${rub(data.hold_kop)} станут доступны позже` : "бонус, доступный сейчас";
     $("[data-fr-rule]").textContent =
-      `Друг получает пробный период, а вы — ${data.percent}% с его первой оплаты. Бонус доступен через ${data.hold_days} ${plural(data.hold_days, "день", "дня", "дней")}: им можно оплатить подписку, а вывести — звёздами Telegram в боте.`;
+      `Друг получает пробный период, а вы — ${data.percent}% с каждой подтверждённой оплаты. Начисление доступно сразу; вывод — через бота при балансе от 200 ₽.`;
     $("[data-fr-link]").textContent = data.link;
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      try {
-        if (!friends.qr) {
-          const response = await fetch("/api/invite/qr", { headers: { Authorization: "Web" }, cache: "no-store" });
-          if (response.ok) friends.qr = await response.text();
-        }
-        if (friends.qr) {
-          $("[data-fr-qr-img]").innerHTML = friends.qr;
-          $("[data-fr-qr]").hidden = false;
-        }
-      } catch (_) {
-        // Без QR остаётся ссылка
-      }
-    }
+    $("[data-fr-qr]").hidden = true;
   }
   $("[data-fr-share]").addEventListener("click", () => share(friends.data.link, "Попробуй ByMeVPN: подключение за минуту, три дня бесплатно."));
   $("[data-fr-copy]").addEventListener("click", (event) => copy(friends.data.link, "Ссылка скопирована", event.currentTarget));
-  $("[data-fr-copy-site]").addEventListener("click", () => copy(siteInvite(), "Ссылка на сайт скопирована"));
 
   // --- Подарки
 
@@ -1409,22 +1500,23 @@
   let linking = null; // привязка Telegram, пока ждём кнопку в боте: { token, until }
 
   function renderProfile() {
-    const { email, password, telegram } = me.profile;
+    const { email, telegram } = me.profile;
     $("[data-pr-email]").textContent = email
-      ? `Вы входите по почте ${email}. Чтобы сменить её, введите новую — пришлём код.`
-      : "Почта не указана. Добавьте её, чтобы входить на сайте без Telegram.";
-    emailForm.elements.email.placeholder = email ? "Новая почта" : "Почта";
-    $("[data-pr-pass-title]").textContent = password ? "Пароль" : "Задать пароль";
-    $("[data-pr-pass-note]").textContent = !email
-      ? "Сначала добавьте почту: пароль работает вместе с ней."
-      : password ? "Для смены введите текущий и новый пароль." : "Пароля пока нет. Задайте его, чтобы входить по почте и паролю.";
-    $("[data-pr-old]").hidden = !password;
-    passForm.hidden = !email;
+      ? `Аккаунт зарегистрирован на ${email}.`
+      : "Для этого аккаунта используется вход через Telegram.";
+    emailForm.remove();
+    emailCodeForm.remove();
+    passForm.remove();
+    $("[data-pr-pass-title]").textContent = "Пароль";
+    $("[data-pr-pass-note]").textContent = email
+      ? "Пароль можно восстановить по этой почте на экране входа."
+      : "Для этого аккаунта используется вход через Telegram; пароль не требуется.";
     $("[data-pr-telegram]").textContent = telegram
-      ? "Подключён: можно входить кнопкой «Войти через Telegram», напоминания приходят в бота."
-      : "Не привязан. Привяжите — и входите как удобно: по почте или через Telegram. Если у этого Telegram уже есть подписка или баланс, они сложатся с этими.";
-    $("[data-pr-link]").hidden = telegram || !!linking;
-    $("[data-pr-linking]").hidden = telegram || !linking;
+      ? "Telegram подключён. Через него можно безопасно входить в ByMeVPN."
+      : "Для аккаунта не найден привязанный Telegram.";
+    $("[data-pr-link]").remove();
+    $("[data-pr-linking]").remove();
+    $("[data-logout-all]").remove();
   }
 
   // --- Привязать Telegram: ссылка в бота и номер привязки. Номер только в памяти страницы и в
@@ -1733,10 +1825,25 @@
   // --- Старт: вошёл ли браузер раньше
 
   (async () => {
+    const giftNav = $('[data-tab-of="gifts"]');
+    if (giftNav) giftNav.remove();
+    const giftTile = $('a[href="/my/gifts"]');
+    if (giftTile) giftTile.remove();
+    const balanceTile = $('[data-bal]')?.closest(".tile");
+    if (balanceTile) balanceTile.remove();
+    const balancePill = $("[data-balance]");
+    if (balancePill) balancePill.remove();
+    const giftPage = $('[data-page="gifts"]');
+    if (giftPage) giftPage.remove();
+    const giftOpenPage = $('[data-page="gift"]');
+    if (giftOpenPage) giftOpenPage.remove();
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) memo(REF_KEY, ref);
     if (normalizePath(location.pathname) === pagePath("gift") && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
     if (resetToken) return step("reset", { push: false });
+    if (normalizePath(location.pathname) === pagePath("gift") || normalizePath(location.pathname) === pagePath("gifts")) {
+      history.replaceState({}, "", HOME);
+    }
     try {
       await enter();
     } catch (failure) {

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/emit-doc-pages.mjs",
+    "build": "node --check public/my/app.js && node --check public/app/app.js && node --check public/app/shell.js && tsc && vite build && node scripts/emit-doc-pages.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {
