@@ -22,6 +22,8 @@ BYMEVPN_ALLOWED_HOSTS=bymevpn.duckdns.org,my.example.com,app.example.com npm run
 
 В production mock API не включается. В этом репозитории нет реализации backend авторизации, аккаунтов и платежей: запросы `/api/*` должны проксироваться на действующий backend ByMeVPN. До подключения и проверки этого backend личный кабинет нельзя публиковать как работающий сервис. Не включайте `BYMEVPN_ENABLE_MOCK_API=1` на публичном сервере.
 
+Рабочий кабинет использует browser API backend ByMeVPN по `/api/v1/web/*`. Backend-адаптер хранит access/refresh credentials только в `Secure`, `HttpOnly`, `SameSite=Lax` cookies; токены не передаются JavaScript. Вход и обновление сессии работают только при same-origin proxy: `my.<домен>/api/*` должен попадать в FastAPI backend. Backend-изменения поставляются отдельно в `Brof14/ByMeVPN_bot` (PR #129) и должны быть развернуты до включения нового кабинета. Если ссылка подтверждения email открывается на другом хосте, задайте на backend `WEB_PORTAL_COOKIE_DOMAIN` домен, общий для страницы подтверждения и `my.<домен>`; иначе после подтверждения пользователю потребуется войти в кабинет повторно.
+
 ## Production reverse proxy
 
 Vite middleware не заменяет правила production reverse proxy. Если `dist/` раздаётся Nginx, настройте fallback по Host:
