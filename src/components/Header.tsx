@@ -62,7 +62,7 @@ export function Header() {
   return (
     <header className={headerClass} ref={headerRef} data-top>
       <a className="logo" href="#top" aria-label="ByMeVPN — в начало">
-        Largo<span>VPN</span>
+        ByMe<span>VPN</span>
       </a>
       <nav className="top__nav" id="top-menu" aria-label="Разделы">
         {NAV_ITEMS.map((item) => (
