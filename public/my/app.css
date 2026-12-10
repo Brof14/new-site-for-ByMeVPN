@@ -1,4 +1,4 @@
-/* Личный кабинет LargoVPN (my.<домен>). Макет B «Карта»: тёмный фон, один зелёный акцент, крупные
+/* Личный кабинет ByMeVPN (my.<домен>). Макет B «Карта»: тёмный фон, один зелёный акцент, крупные
    шрифты сайта, карта подписки — главный элемент. Сначала телефон, ниже — большие экраны. */
 
 @font-face { font-family: "Onest"; font-weight: 400 600; font-display: swap; src: url("/fonts/onest-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -9,8 +9,8 @@
 @font-face { font-family: "Unbounded"; font-weight: 500 700; font-display: swap; src: url("/fonts/unbounded-rub.woff2") format("woff2"); unicode-range: U+20BD; }
 
 :root {
-  --bg: #0b0f0c; --tile: #121813; --tile-2: #171f19; --line: rgba(241, 244, 239, .08); --line-2: rgba(241, 244, 239, .14);
-  --text: #f1f4ef; --muted: #8d998f; --accent: #7deb9a; --accent-ink: #0b0f0c; --danger: #ff8f8f;
+  --bg: #07111d; --tile: #101d2b; --tile-2: #142638; --line: rgba(243, 247, 251, .08); --line-2: rgba(243, 247, 251, .14);
+  --text: #f3f7fb; --muted: #a9b9c8; --accent: #6be6bc; --accent-ink: #07111d; --danger: #ff8f8f;
   --display: "Unbounded", system-ui, sans-serif;
   --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --spring: cubic-bezier(.2, .9, .3, 1.06);
@@ -25,7 +25,7 @@ a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-::selection { background: rgba(125, 235, 154, .32); }
+::selection { background: rgba(107, 230, 188, .32); }
 
 .logo { font: 700 18px/1 var(--display); letter-spacing: -.03em; text-decoration: none; }
 .logo span { color: var(--accent); }
@@ -40,10 +40,10 @@ button, input { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
 }
 .btn:active { transform: scale(.97); transition-duration: .12s; }
-.btn--ghost { background: rgba(241, 244, 239, .07); color: var(--text); }
+.btn--ghost { background: rgba(243, 247, 251, .07); color: var(--text); }
 @media (hover: hover) {
-  .btn:hover { filter: brightness(1.06); box-shadow: 0 10px 26px -14px rgba(125, 235, 154, .6); }
-  .btn--ghost:hover { filter: none; background: rgba(241, 244, 239, .12); box-shadow: none; }
+  .btn:hover { filter: brightness(1.06); box-shadow: 0 10px 26px -14px rgba(107, 230, 188, .6); }
+  .btn--ghost:hover { filter: none; background: rgba(243, 247, 251, .12); box-shadow: none; }
 }
 .btn--wide { width: 100%; }
 .btn[disabled] { opacity: .55; pointer-events: none; }
@@ -70,7 +70,7 @@ button, input { font: inherit; color: inherit; }
 /* --- Карта подписки: та же, что в мини-приложении. Зелёная матовая с кругами на воде, серебро и золото — металл */
 .card {
   position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.586; border-radius: 22px; padding: 16px 18px; color: var(--text);
-  background: url("/img/grain.webp") 0 0 / 128px, radial-gradient(120% 100% at 88% -8%, rgba(125, 235, 154, .2), transparent 60%), linear-gradient(155deg, #1d3528, #13241b 58%, #0f1c15);
+  background: url("/img/grain.webp") 0 0 / 128px, radial-gradient(120% 100% at 88% -8%, rgba(107, 230, 188, .2), transparent 60%), linear-gradient(155deg, #173b4b, #102b3b 58%, #0b1c2a);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 34px 70px -30px rgba(0, 0, 0, .9);
 }
 .card::before {
@@ -93,7 +93,7 @@ button, input { font: inherit; color: inherit; }
 .boot { min-height: 100vh; }
 .auth {
   min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 22px 20px 48px;
-  background: radial-gradient(60% 40% at 50% 16%, rgba(125, 235, 154, .1), transparent 70%);
+  background: radial-gradient(60% 40% at 50% 16%, rgba(107, 230, 188, .1), transparent 70%);
 }
 .auth__logo { align-self: flex-start; }
 .fan { position: relative; width: min(100%, 420px); height: 176px; margin: 26px 0 20px; }
@@ -138,7 +138,7 @@ button, input { font: inherit; color: inherit; }
   .fan { height: 250px; margin: 22px 0 14px; }
   .fan .card { width: 340px; border-radius: 26px; padding: 22px 24px; }
   .fan .card .logo { font-size: 16px; }
-  /* Заголовок шире формы: «Вход в LargoVPN» в одну строку, как в макете */
+  /* Заголовок шире формы: «Вход в ByMeVPN» в одну строку, как в макете */
   .step h1 { align-self: center; width: max-content; max-width: calc(100vw - 96px); }
 }
 
@@ -165,14 +165,14 @@ button, input { font: inherit; color: inherit; }
 }
 .me__who { padding: 10px 12px 12px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .me__item { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left; font-weight: 500; }
-.me__item:hover { background: rgba(241, 244, 239, .06); }
+.me__item:hover { background: rgba(243, 247, 251, .06); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 12px 20px 130px; }
 .quiet { color: var(--muted); }
 .page__title { font: 600 clamp(30px, 7.6vw, 52px)/1.05 var(--display); letter-spacing: -.045em; margin: 8px 0 24px; }
 
 /* Главная: карта и рядом — что делать */
 .hero { display: grid; gap: 28px; }
-.card--hero { padding: 22px 24px; border-radius: 26px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 40px 80px -30px rgba(0, 0, 0, .9), 0 0 120px -30px rgba(125, 235, 154, .25); }
+.card--hero { padding: 22px 24px; border-radius: 26px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 40px 80px -30px rgba(0, 0, 0, .9), 0 0 120px -30px rgba(107, 230, 188, .25); }
 .card--hero .logo { font-size: 16px; position: relative; z-index: 1; }
 .card__top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; }
 .chip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: rgba(0, 0, 0, .25); }
@@ -525,7 +525,7 @@ a.me__item { color: inherit; text-decoration: none; }
 /* Серые плашки на месте данных */
 .sk {
   display: block; border-radius: 14px; min-height: 18px;
-  background: linear-gradient(90deg, rgba(241, 244, 239, .05) 25%, rgba(241, 244, 239, .1) 50%, rgba(241, 244, 239, .05) 75%) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, rgba(243, 247, 251, .05) 25%, rgba(243, 247, 251, .1) 50%, rgba(243, 247, 251, .05) 75%) 0 0 / 200% 100%;
   animation: shimmer 1.3s linear infinite;
 }
 li.sk { height: 52px; margin-top: 8px; border: 0; padding: 0; }
@@ -541,7 +541,7 @@ li.sk { height: 52px; margin-top: 8px; border: 0; padding: 0; }
 .moment.is-open, .ask.is-open { opacity: 1; }
 .moment__box {
   width: min(100%, 400px); padding: 28px 24px 24px; border-radius: 32px; text-align: center;
-  background: radial-gradient(90% 60% at 50% 0%, rgba(125, 235, 154, .18), transparent 70%), var(--tile-2);
+  background: radial-gradient(90% 60% at 50% 0%, rgba(107, 230, 188, .18), transparent 70%), var(--tile-2);
   box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 40px 90px -30px rgba(0, 0, 0, .95);
   transform: translateY(24px) scale(.94); transition: transform .6s var(--spring);
 }
