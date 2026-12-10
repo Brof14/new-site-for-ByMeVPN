@@ -829,6 +829,7 @@
   });
 
   const tvForm = $("[data-tv-form]");
+  tvForm.hidden = true;
   tvForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = tvForm.elements.code;
@@ -1081,6 +1082,7 @@
   });
 
   const topupForm = $("[data-topup-form]");
+  topupForm.hidden = true;
   topupForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const { min, max } = pay.tariffs.topup;
@@ -1141,6 +1143,7 @@
   }
 
   const promoForm = $("[data-promo-form]");
+  promoForm.hidden = true;
   promoForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = promoForm.elements.code;
@@ -1247,7 +1250,7 @@
     countUp($("[data-fr-earned]"), data.partner_kop, rubRolling(data.partner_kop));
     $("[data-fr-hold]").textContent = data.hold_kop > 0 ? `ещё ${rub(data.hold_kop)} станут доступны позже` : "бонус, доступный сейчас";
     $("[data-fr-rule]").textContent =
-      `Друг получает пробный период, а вы — ${data.percent}% с его первой оплаты. Бонус доступен через ${data.hold_days} ${plural(data.hold_days, "день", "дня", "дней")}: им можно оплатить подписку, а вывести — звёздами Telegram в боте.`;
+      `Друг получает пробный период, а вы — ${data.percent}% с каждой подтверждённой оплаты. Начисление доступно сразу; вывод — через бота при балансе от 200 ₽.`;
     $("[data-fr-link]").textContent = data.link;
     $("[data-fr-qr]").hidden = true;
   }
@@ -1791,10 +1794,19 @@
   // --- Старт: вошёл ли браузер раньше
 
   (async () => {
+    const giftNav = $('[data-tab-of="gifts"]');
+    if (giftNav) giftNav.hidden = true;
+    const giftPage = $('[data-page="gifts"]');
+    if (giftPage) giftPage.hidden = true;
+    const giftOpenPage = $('[data-page="gift"]');
+    if (giftOpenPage) giftOpenPage.hidden = true;
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) memo(REF_KEY, ref);
     if (normalizePath(location.pathname) === pagePath("gift") && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
     if (resetToken) return step("reset", { push: false });
+    if (normalizePath(location.pathname) === pagePath("gift") || normalizePath(location.pathname) === pagePath("gifts")) {
+      history.replaceState({}, "", HOME);
+    }
     try {
       await enter();
     } catch (failure) {
