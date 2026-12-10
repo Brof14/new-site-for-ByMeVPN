@@ -10,36 +10,36 @@ interface PageMeta {
   ogUrl: string;
 }
 
-const ORIGIN = 'https://largovpn.info';
+const ORIGIN = window.location.origin;
 const OG_IMAGE = `${ORIGIN}/img/og.jpg?v=2`;
 
 const PAGES: Record<string, PageMeta> = {
   home: {
-    title: 'LargoVPN — VPN в Telegram',
+    title: 'ByMeVPN — VPN в Telegram',
     description:
-      'LargoVPN: подписка оформляется в Telegram за минуту. Без почты, телефона и автосписаний. Первые три дня — бесплатно.',
+      'ByMeVPN: подписка оформляется в Telegram за минуту. Без почты, телефона и автосписаний. Первые три дня — бесплатно.',
     canonical: `${ORIGIN}/`,
     ogType: 'website',
-    ogTitle: 'LargoVPN',
+    ogTitle: 'ByMeVPN',
     ogDescription: 'VPN в Telegram. Первые три дня — бесплатно.',
     ogUrl: `${ORIGIN}/`,
   },
   terms: {
-    title: 'Пользовательское соглашение — LargoVPN',
-    description: 'Условия использования LargoVPN: подписка, оплата, возврат и поддержка.',
+    title: 'Пользовательское соглашение — ByMeVPN',
+    description: 'Условия использования ByMeVPN: подписка, оплата, возврат и поддержка.',
     canonical: `${ORIGIN}/terms.html`,
     ogType: 'article',
-    ogTitle: 'Пользовательское соглашение — LargoVPN',
-    ogDescription: 'Условия использования LargoVPN: подписка, оплата, возврат и поддержка.',
+    ogTitle: 'Пользовательское соглашение — ByMeVPN',
+    ogDescription: 'Условия использования ByMeVPN: подписка, оплата, возврат и поддержка.',
     ogUrl: `${ORIGIN}/terms.html`,
   },
   privacy: {
-    title: 'Политика конфиденциальности — LargoVPN',
-    description: 'Какие данные LargoVPN получает, зачем и как их защищаем.',
+    title: 'Политика конфиденциальности — ByMeVPN',
+    description: 'Какие данные ByMeVPN получает, зачем и как их защищаем.',
     canonical: `${ORIGIN}/privacy.html`,
     ogType: 'article',
-    ogTitle: 'Политика конфиденциальности — LargoVPN',
-    ogDescription: 'Какие данные LargoVPN получает, зачем и как их защищаем.',
+    ogTitle: 'Политика конфиденциальности — ByMeVPN',
+    ogDescription: 'Какие данные ByMeVPN получает, зачем и как их защищаем.',
     ogUrl: `${ORIGIN}/privacy.html`,
   },
 };
