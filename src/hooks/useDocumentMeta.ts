@@ -71,7 +71,7 @@ export function useDocumentMeta(route: keyof typeof PAGES | string) {
     const page = PAGES[route] ?? PAGES.home;
     document.title = page.title;
     setMeta('meta[name="description"]', { name: 'description', content: page.description });
-    setMeta('meta[name="theme-color"]', { name: 'theme-color', content: '#0b0f0c' });
+    setMeta('meta[name="theme-color"]', { name: 'theme-color', content: '#07111d' });
     setCanonical(page.canonical);
     setMeta('meta[property="og:type"]', { property: 'og:type', content: page.ogType });
     setMeta('meta[property="og:url"]', { property: 'og:url', content: page.ogUrl });
