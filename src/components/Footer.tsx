@@ -45,7 +45,7 @@ export function Footer({ isHoliday, frogSrc }: FooterProps) {
       </a>
       <nav className="foot__links" aria-label="Ссылки">
         <a href="https://t.me/ByMeVPNbot?start=site">Бот</a>
-        <a href="https://t.me/ByMeVPN">Группа</a>
+        <a href="https://t.me/ByMeVPN">Канал</a>
         <a href="https://t.me/ByMeVPNSupportBot">Поддержка</a>
         <a href="#prices">Цены</a>
         <a href="/terms.html">Пользовательское соглашение</a>
