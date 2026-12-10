@@ -474,7 +474,8 @@
   function navigate(path) {
     const [rawPathname, hash] = path.split("#");
     const pathname = normalizePath(rawPathname);
-    if (pathname !== location.pathname || (hash || "") !== location.hash.slice(1)) history.pushState({}, "", path);
+    const nextUrl = pathname + (hash ? `#${hash}` : "");
+    if (nextUrl !== location.pathname + location.hash) history.pushState({}, "", nextUrl);
     route(pathname, { hash });
   }
 
@@ -621,7 +622,7 @@
     } else if (sub) {
       title.textContent = "Вернуть доступ";
       text.textContent = "Устройства и настройки сохранены: после оплаты всё заработает само.";
-      actions.replaceChildren(actionButton(`Продлить от ${data.month_rub} ₽`, { href: "/my/pay" }));
+      actions.replaceChildren(actionButton(`Продлить от ${data.month_rub} ₽`, { href: pagePath("pay") }));
     } else {
       title.textContent = data.trial_available ? "Три дня бесплатно" : "Выберите срок";
       text.textContent = data.trial_available
@@ -629,7 +630,7 @@
         : `Подписка от ${data.month_rub} ₽ в месяц: 3 устройства и трафик без лимита.`;
       actions.replaceChildren(
         ...(data.trial_available ? [actionButton("Попробовать бесплатно", { onClick: startTrial })] : []),
-        actionButton(`Выбрать срок${data.trial_available ? "" : ` от ${data.month_rub} ₽`}`, { href: "/my/pay", ghost: data.trial_available }),
+        actionButton(`Выбрать срок${data.trial_available ? "" : ` от ${data.month_rub} ₽`}`, { href: pagePath("pay"), ghost: data.trial_available }),
       );
     }
 
