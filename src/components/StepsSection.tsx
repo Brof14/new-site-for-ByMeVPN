@@ -222,9 +222,9 @@ export function StepsSection({ frogSrc }: StepsSectionProps) {
               {links.map((item) => {
                 const href =
                   item.isWinApp && winArm64
-                    ? '/windows/LargoVPN-Setup-arm64.exe'
+                    ? '/windows/ByMeVPN-Setup-arm64.exe'
                     : item.href.startsWith('/')
-                      ? `https://largovpn.info${item.href}`
+                      ? `https://bymevpn.duckdns.org${item.href}`
                       : item.href;
                 const note =
                   item.isWinApp && winArm64 ? 'Наше приложение, Windows на\u00a0ARM' : item.note;
