@@ -45,8 +45,16 @@ function subAppsPlugin(): Plugin {
     return null;
   };
 
-  const middleware = (root: string) => (req: any, _res: any, next: () => void) => {
+  const middleware = (root: string) => (req: any, res: any, next: () => void) => {
     const hostname = String(req.headers?.host || '').split(':')[0].toLowerCase();
+    const pathname = String(req.url || '/').split('?')[0];
+    // На основном домене /app/ принадлежит backend-странице Android.
+    // Mini App доступен только на выделенном app.<домен> хосте.
+    if (!hostname.startsWith('my.') && !hostname.startsWith('app.') && (pathname === '/app' || pathname === '/app/')) {
+      res.statusCode = 404;
+      res.end('Not Found');
+      return;
+    }
     const target = resolveTarget(req.url || '/', root, hostname);
     if (!target) return next();
     req.url = target;
