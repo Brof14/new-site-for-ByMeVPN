@@ -6,7 +6,7 @@ export function WhySection({ frogSrc }: WhySectionProps) {
   return (
     <section className="why" id="why">
       <p className="eyebrow" data-reveal>
-        Почему Largo
+        Почему ByMeVPN
       </p>
       <h2 data-lines>Никаких сюрпризов</h2>
       <ul className="bento">
@@ -17,7 +17,7 @@ export function WhySection({ frogSrc }: WhySectionProps) {
           </div>
           <img
             src={frogSrc('/img/frog-pipe.webp')}
-            alt="Лягушка Ларго спокойно сидит на кувшинке"
+            alt="Маскот ByMeVPN"
             width={860}
             height={624}
             loading="lazy"
