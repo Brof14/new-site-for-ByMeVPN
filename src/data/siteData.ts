@@ -108,7 +108,7 @@ export const PANELS_BY_OS: Record<OsKey, StoreLink[]> = {
     {
       name: 'ByMeVPN',
       note: 'Наше приложение, вход через\u00a0Telegram',
-      href: '/android/ByMeVPN.apk',
+      href: 'https://github.com/Brof14/ByMeVPN-app/releases/latest',
     },
     {
       name: 'Happ',
@@ -126,7 +126,7 @@ export const PANELS_BY_OS: Record<OsKey, StoreLink[]> = {
     {
       name: 'ByMeVPN',
       note: 'Наше приложение, Windows 10 и\u00a011',
-      href: '/windows/ByMeVPN-Setup-x64.exe',
+      href: 'https://github.com/Brof14/ByMeVPN-app-windows/releases/latest',
       isWinApp: true,
     },
     {
