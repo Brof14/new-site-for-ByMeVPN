@@ -83,6 +83,7 @@ try {
     const response = await request(path, method, body);
     assert.equal(response.status, expectedStatus, `${method} ${path}: unexpected status`);
     assert.equal(response.setCookie, null, `${method} ${path}: mock API must never issue an auth cookie`);
+    if (expectedStatus >= 500) assert.match(response.body, /\"error\"/, `${method} ${path}: expected an explicit unavailable response`);
   }
 
   console.log('Mock API safety test passed: no fake authentication, demo sessions or placeholder QR responses.');
