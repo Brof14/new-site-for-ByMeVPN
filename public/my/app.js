@@ -957,10 +957,6 @@
       note.textContent = quote.note || "";
       const rows = quote.lines.map((line) => [line.title, `${line.rub < 0 ? "−" : ""}${Math.abs(line.rub).toLocaleString("ru-RU")} ₽`, ""]);
       rows.push(["Итого", `${quote.rub.toLocaleString("ru-RU")} ₽`, "bill__total"]);
-      for (const [method, name] of [["yookassa", "YooKassa"], ["crypto", "CryptoBot"]]) {
-        const p = quote.pay[method];
-        if (p && data.methods[method]) rows.push([name, rub(p.total_kop), ""]);
-      }
       bill.replaceChildren(...rows.flatMap(([title, value, mark]) => {
         const dt = el("dt", mark ? { class: mark } : {}, title);
         const dd = el("dd", mark ? { class: mark } : {}, value);
