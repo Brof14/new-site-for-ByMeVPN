@@ -11,10 +11,10 @@
 Список разрешённых Host задаётся через `BYMEVPN_ALLOWED_HOSTS` — список через запятую:
 
 ```bash
-BYMEVPN_ALLOWED_HOSTS=bymevpn.duckdns.org,my.example.com,app.example.com npm run dev
+BYMEVPN_ALLOWED_HOSTS=bymevpn2.duckdns.org,my.bymevpn2.duckdns.org,app.bymevpn2.duckdns.org npm run dev
 ```
 
-Для `npm run preview` используется та же переменная. Без неё разрешены `bymevpn.duckdns.org`, `my.bymevpn.duckdns.org` и `app.bymevpn.duckdns.org`.
+Для `npm run preview` используется та же переменная. Без неё разрешены `bymevpn.duckdns.org`, `my.bymevpn.duckdns.org`, `app.bymevpn.duckdns.org` и текущие хосты `bymevpn2.duckdns.org`, `my.bymevpn2.duckdns.org`, `app.bymevpn2.duckdns.org`.
 
 ### Авторизация и тестовые данные
 
@@ -22,7 +22,13 @@ BYMEVPN_ALLOWED_HOSTS=bymevpn.duckdns.org,my.example.com,app.example.com npm run
 
 В production mock API не включается. В этом репозитории нет реализации backend авторизации, аккаунтов и платежей: запросы `/api/*` должны проксироваться на действующий backend ByMeVPN. До подключения и проверки этого backend личный кабинет нельзя публиковать как работающий сервис. Не включайте `BYMEVPN_ENABLE_MOCK_API=1` на публичном сервере.
 
-Рабочий кабинет использует browser API backend ByMeVPN по `/api/v1/web/*`. Backend-адаптер хранит access/refresh credentials только в `Secure`, `HttpOnly`, `SameSite=Lax` cookies; токены не передаются JavaScript. Вход и обновление сессии работают только при same-origin proxy: `my.<домен>/api/*` должен попадать в FastAPI backend. Backend-изменения поставляются отдельно в `Brof14/ByMeVPN_bot` (PR #129) и должны быть развернуты до включения нового кабинета. Если ссылка подтверждения email открывается на другом хосте, задайте на backend `WEB_PORTAL_COOKIE_DOMAIN` домен, общий для страницы подтверждения и `my.<домен>`; иначе после подтверждения пользователю потребуется войти в кабинет повторно.
+Рабочий кабинет использует browser API backend ByMeVPN по `/api/v1/web/*`. Backend-адаптер хранит access/refresh credentials только в `Secure`, `HttpOnly`, `SameSite=Lax` cookies; токены не передаются JavaScript. Вход и обновление сессии работают только при same-origin proxy: `my.<домен>/api/*` должен попадать в FastAPI backend. Backend-адаптер уже объединён в `Brof14/ByMeVPN_bot` (PR #131); его нужно развернуть на сервере до включения кабинета. Если ссылка подтверждения email открывается на другом хосте, задайте на backend `WEB_PORTAL_COOKIE_DOMAIN` домен, общий для страницы подтверждения и `my.<домен>`; иначе после подтверждения пользователю потребуется войти в кабинет повторно.
+
+## Важное ограничение GitHub Pages
+
+В репозитории есть `CNAME` со значением `bymevpn2.duckdns.org`, а GitHub Pages успешно публикует статическую сборку на этот домен. GitHub Pages не выполняет reverse proxy для `/api/*`. Поэтому текущий same-origin кабинет не сможет авторизоваться на Pages, пока запросы `/api/v1/web/*` не будут маршрутизироваться на FastAPI.
+
+Для текущей реализации production-вариант — раздавать `dist/` с VPS через Nginx на том же домене и проксировать `/api/*` на backend. Альтернатива — отдельный API-поддомен с настроенными CORS, credentials и cookie domain; это потребует отдельной конфигурации frontend/backend. Сам факт успешного Pages deployment подтверждает только публикацию статических файлов, а не работу авторизации и платежей.
 
 ## Production reverse proxy
 
