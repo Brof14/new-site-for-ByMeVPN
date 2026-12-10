@@ -38,7 +38,7 @@ export function GiftSection({ frogSrc }: GiftSectionProps) {
       <p className="eyebrow" data-reveal>
         Подарок
       </p>
-      <h2 data-lines>Подарите LargoVPN</h2>
+      <h2 data-lines>Подарите ByMeVPN</h2>
       <p className="giftcards__lead" data-reveal>
         Четыре дизайна и&nbsp;пожелание на&nbsp;обороте. Получатель открывает карту и&nbsp;активирует её сам.
       </p>
@@ -71,7 +71,7 @@ export function GiftSection({ frogSrc }: GiftSectionProps) {
               <div className="fcard__face">
                 <div className="fcard__top">
                   <span className="logo">
-                    Largo<span>VPN</span>
+                    ByMe<span>VPN</span>
                   </span>
                   <i className="fcard__chip" />
                 </div>
@@ -91,7 +91,7 @@ export function GiftSection({ frogSrc }: GiftSectionProps) {
                 <i className="fcard__stripe" />
                 <p className="fcard__wish">{card.wish}</p>
                 <span className="logo">
-                  Largo<span>VPN</span>
+                  ByMe<span>VPN</span>
                 </span>
               </div>
             </div>
@@ -100,7 +100,7 @@ export function GiftSection({ frogSrc }: GiftSectionProps) {
       </div>
 
       <div className="giftcards__cta" data-reveal>
-        <a className="btn" href="https://t.me/largovpnsbot?start=site">
+        <a className="btn" href="https://t.me/ByMeVPNbot?start=site">
           Подарить в&nbsp;боте
         </a>
       </div>
