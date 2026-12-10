@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1280" viewBox="0 0 600 1280"><defs>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#158fff"/><stop offset=".52" stop-color="#27d5e8"/><stop offset="1" stop-color="#6be6bc"/></linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153b52"/><stop offset=".52" stop-color="#10283b"/><stop offset="1" stop-color="#0b1928"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#158fff" stop-opacity=".25"/><stop offset="1" stop-color="#158fff" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+  <style>
+    .t{font-family:Onest,Arial,sans-serif;fill:#f3f7fb}
+    .muted{fill:#a9b9c8;font-family:Onest,Arial,sans-serif}
+    .display{font-family:Onest,Arial,sans-serif;font-weight:700;fill:#f3f7fb}
+    .small{font-size:17px}.body{font-size:21px}.h{font-size:29px;font-weight:700}
+    .brand{font-family:Onest,Arial,sans-serif;font-weight:800;fill:#f3f7fb}
+  </style>
+</defs>
+<rect width="600" height="1280" rx="48" fill="#07111d"/>
+<ellipse cx="550" cy="20" rx="330" ry="330" fill="url(#glow)"/>
+<ellipse cx="0" cy="600" rx="250" ry="320" fill="#27d5e8" opacity=".035"/>
+<text x="38" y="88" class="display" font-size="42">Уведомления</text><text x="38" y="148" class="muted body">Сегодня</text>
+<g><rect x="28" y="180" width="544" height="148" rx="25" fill="#101d2b"/><circle cx="82" cy="254" r="27" fill="#27d5e8" fill-opacity=".16"/><path d="M72 256h20m-10-10v20" stroke="#27d5e8" stroke-width="3" stroke-linecap="round"/><text x="128" y="235" class="display" font-size="22">Подписка скоро закончится</text><text x="128" y="273" class="muted body">Осталось 3 дня. Продлите её,</text><text x="128" y="302" class="muted body">чтобы доступ не прервался.</text>
+<rect x="28" y="348" width="544" height="148" rx="25" fill="#101d2b"/><circle cx="82" cy="422" r="27" fill="#6be6bc" fill-opacity=".16"/><path d="M70 422l8 8 17-18" fill="none" stroke="#6be6bc" stroke-width="3" stroke-linecap="round"/><text x="128" y="404" class="display" font-size="22">Бонус за друга</text><text x="128" y="442" class="muted body">+24 ₽ начислено на баланс</text>
+<text x="38" y="564" class="muted body">Вчера</text>
+<rect x="28" y="596" width="544" height="148" rx="25" fill="#101d2b"/><circle cx="82" cy="670" r="27" fill="#158fff" fill-opacity=".16"/><path d="M70 660h24v20H70z M75 655h14" fill="none" stroke="#158fff" stroke-width="3"/><text x="128" y="652" class="display" font-size="22">Подарок активирован</text><text x="128" y="690" class="muted body">Подписка на 3 месяца получена</text>
+<rect x="28" y="764" width="544" height="148" rx="25" fill="#101d2b"/><circle cx="82" cy="838" r="27" fill="#27d5e8" fill-opacity=".16"/><rect x="70" y="825" width="24" height="26" rx="4" fill="none" stroke="#27d5e8" stroke-width="3"/><text x="128" y="820" class="display" font-size="22">Подключено новое устройство</text><text x="128" y="858" class="muted body">Если это не вы, проверьте профиль.</text>
+<text x="38" y="980" class="muted body">Ранее</text><rect x="28" y="1012" width="544" height="148" rx="25" fill="#101d2b"/><circle cx="82" cy="1086" r="27" fill="#6be6bc" fill-opacity=".16"/><path d="M70 1080h24v14H70z M75 1075h14" fill="none" stroke="#6be6bc" stroke-width="3"/><text x="128" y="1068" class="display" font-size="22">Оплата прошла</text><text x="128" y="1106" class="muted body">Подписка продлена на 3 месяца</text></svg>
