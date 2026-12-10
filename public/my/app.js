@@ -714,11 +714,16 @@
     $("[data-dev-count]").textContent = count == null ? `— из ${limit}` : `${count} из ${limit}`;
     $("[data-dev-dots]").replaceChildren(...Array.from({ length: limit }, (_, i) => el("i", count != null && i < count ? {} : { class: "off" })));
     $("[data-dev-names]").textContent = count == null ? "Сверьте список в разделе «Подключение»" : count ? "Посмотреть и отвязать" : "Пока ни одного";
-    const invited = data.friends.invited;
-    $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
-    $("[data-friends-note]").textContent = data.friends.earned_kop > 0
-      ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
-      : "Приглашайте друзей по ссылке бота — начисления учитываются автоматически";
+    const friendsTile = $("[data-friends]")?.closest(".tile");
+    if (data.friends) {
+      const invited = data.friends.invited;
+      $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
+      $("[data-friends-note]").textContent = data.friends.earned_kop > 0
+        ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
+        : "Приглашайте друзей по ссылке бота — начисления учитываются автоматически";
+    } else if (friendsTile) {
+      friendsTile.remove();
+    }
   }
 
   async function startTrial(button) {
@@ -1239,6 +1244,18 @@
       return;
     }
     const data = friends.data;
+    if (data.available === false) {
+      $("[data-fr-invited]").textContent = "—";
+      $("[data-fr-paying]").textContent = "—";
+      $("[data-fr-earned]").textContent = "—";
+      $("[data-fr-hold]").textContent = "";
+      $("[data-fr-rule]").textContent = data.reason;
+      $("[data-fr-link]").textContent = "";
+      $("[data-fr-share]").hidden = true;
+      $("[data-fr-copy]").hidden = true;
+      $("[data-fr-qr]").hidden = true;
+      return;
+    }
     countUp($("[data-fr-invited]"), data.invited);
     countUp($("[data-fr-paying]"), data.paying);
     countUp($("[data-fr-earned]"), data.partner_kop, rubRolling(data.partner_kop));
