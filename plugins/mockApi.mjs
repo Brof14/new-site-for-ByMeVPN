@@ -338,7 +338,7 @@ export function mockApiPlugin() {
       }
       sendJson(res, 200, {
         email: "user@example.com",
-        telegram: { id: 123456789, username: "bymevpnbot", first_name: "Арсений" },
+        telegram: { id: 123456789, username: "bymevpnbot", first_name: "Demo" },
         password: true,
       });
       return;
@@ -483,7 +483,7 @@ export function mockApiPlugin() {
   };
 
   return {
-    name: "largovpn-mock-api",
+    name: "bymevpn-local-demo-api",
     configureServer(server) {
       announce();
       server.middlewares.use((req, res, next) => {
