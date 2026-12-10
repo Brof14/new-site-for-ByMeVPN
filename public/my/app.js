@@ -738,7 +738,7 @@
       return tab;
     }));
     const tv = me.os === "tv";
-    const stores = window.ByMeStores && window.LargoStores.forPlatform(tv ? "android" : me.os);
+    const stores = window.ByMeStores && window.ByMeStores.forPlatform(tv ? "android" : me.os);
     $("[data-install-note]").textContent = tv
       ? "Установите Happ на телевизор из магазина приложений или файлом .apk."
       : "Бесплатное приложение, через которое работает подписка.";
