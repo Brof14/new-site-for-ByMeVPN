@@ -632,6 +632,8 @@
     const { email, telegram } = me.profile;
     meButton.textContent = (email || "B").slice(0, 1).toUpperCase();
     $("[data-me-who]").textContent = email ? email : telegram ? "Вход через Telegram" : "";
+    const friendsTab = $('[data-tab-of="friends"]');
+    if (!telegram && friendsTab) friendsTab.remove();
     const balanceLabel = $("[data-balance]");
     if (balanceLabel) balanceLabel.textContent = me.data.balance_kop > 0 ? rub(me.data.balance_kop) : "";
   }
