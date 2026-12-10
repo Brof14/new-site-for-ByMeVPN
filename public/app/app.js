@@ -1412,7 +1412,7 @@
   const momentBox = $("[data-moment]");
   const MOMENT_HEADER = "#102b3b"; // Верх заливки: шапка Telegram сливается с ней
   const CONFETTI = {
-    green: ["#6be6bc", "#f3f7fb", "#ffc266", "#3fbf7f"],
+    green: ["#6be6bc", "#f3f7fb", "#ffc266", "#6be6bc"],
     silver: ["#f3f7fb", "#c8d2d8", "#8fa0aa", "#6be6bc"],
     gold: ["#ffd878", "#f6e3a1", "#c9a24a", "#ffffff"],
   };
