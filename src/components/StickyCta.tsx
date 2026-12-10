@@ -25,7 +25,7 @@ export function StickyCta() {
   return (
     <a
       className={`btn sticky-cta${isOn ? ' is-on' : ''}`}
-      href="https://t.me/largovpnsbot?start=site"
+      href="https://t.me/ByMeVPNbot?start=site"
       data-sticky
     >
       Попробовать бесплатно
