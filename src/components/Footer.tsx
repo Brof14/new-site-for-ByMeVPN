@@ -41,7 +41,7 @@ export function Footer({ isHoliday, frogSrc }: FooterProps) {
         />
       </button>
       <a className="logo" href="#top">
-        Largo<span>VPN</span>
+        ByMe<span>VPN</span>
       </a>
       <nav className="foot__links" aria-label="Ссылки">
         <a href="https://t.me/ByMeVPNbot?start=site">Бот</a>
