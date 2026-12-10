@@ -459,7 +459,7 @@
       // Нет связи — спросим в следующий раз
     }
   }
-  setInterval(checkTelegram, 2000);
+  setInterval(checkTelegram, 3000);
   document.addEventListener("visibilitychange", checkTelegram);
 
   // --- Кабинет: разделы — свои адреса, переход без перезагрузки
