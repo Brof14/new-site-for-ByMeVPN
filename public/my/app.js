@@ -513,6 +513,8 @@
     const [profile, data] = await Promise.all([api("/api/auth/profile"), api("/api/me")]);
     me.profile = profile;
     me.data = data;
+    friends.data = null;
+    friends.qr = null;
     renderMe();
     renderHome();
     screen("home");
@@ -633,7 +635,7 @@
     meButton.textContent = (email || "B").slice(0, 1).toUpperCase();
     $("[data-me-who]").textContent = email ? email : telegram ? "Вход через Telegram" : "";
     const friendsTab = $('[data-tab-of="friends"]');
-    if (!telegram && friendsTab) friendsTab.remove();
+    if (friendsTab) friendsTab.style.display = telegram ? "" : "none";
     const balanceLabel = $("[data-balance]");
     if (balanceLabel) balanceLabel.textContent = me.data.balance_kop > 0 ? rub(me.data.balance_kop) : "";
   }
@@ -723,8 +725,9 @@
       $("[data-friends-note]").textContent = data.friends.earned_kop > 0
         ? `${invited} ${plural(invited, "друг", "друга", "друзей")} с вами`
         : "Приглашайте друзей по ссылке бота — начисления учитываются автоматически";
+      if (friendsTile) friendsTile.style.display = "";
     } else if (friendsTile) {
-      friendsTile.remove();
+      friendsTile.style.display = "none";
     }
   }
 
