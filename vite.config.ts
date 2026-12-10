@@ -80,7 +80,7 @@ const BYMEVPN_HOSTS = (env.BYMEVPN_ALLOWED_HOSTS || 'bymevpn.duckdns.org,my.byme
   .filter(Boolean);
 
 export default defineConfig({
-  plugins: [react(), subAppsPlugin(), mockApiPlugin()],
+  plugins: [react(), subAppsPlugin(), ...(env.BYMEVPN_ENABLE_MOCK_API === '1' ? [mockApiPlugin()] : [])],
   server: { allowedHosts: BYMEVPN_HOSTS },
   preview: { allowedHosts: BYMEVPN_HOSTS },
 });
