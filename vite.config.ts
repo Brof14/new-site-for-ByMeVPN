@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { mockApiPlugin } from './plugins/mockApi.mjs';
 
 /**
- * Личный кабинет (my.largovpn.info) и демо-приложение (app.largovpn.info) —
+ * Личный кабинет (my.<домен>) и демо-приложение (app.<домен>) —
  * отдельные статические приложения внутри этого проекта. Разложены они по
  * префиксам /my/ и /app/, а адреса вида /my/connect или /app/ без файла
  * отдаются их собственным index.html (внутри каждого приложения своя
@@ -31,7 +31,7 @@ function subAppsPlugin(): Plugin {
   };
 
   return {
-    name: 'largovpn-sub-apps',
+    name: 'bymevpn-sub-apps',
     configureServer(server) {
       server.middlewares.use(middleware(server.config.publicDir));
     },
