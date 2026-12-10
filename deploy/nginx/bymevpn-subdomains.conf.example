@@ -1,0 +1,41 @@
+# Example Nginx locations for the two ByMeVPN app hosts.
+#
+# Copy the relevant locations into the existing HTTPS server blocks.
+# Replace example hostnames and the dist root with the actual deployment values.
+# Keep the existing TLS certificate and backend security settings.
+
+# my.example.com
+# root /var/www/bymevpn-site/dist;
+# location ^~ /api/ {
+#     proxy_pass http://127.0.0.1:8080;
+#     proxy_http_version 1.1;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+# }
+# location / {
+#     try_files $uri $uri/ /my/index.html;
+# }
+
+# app.example.com
+# root /var/www/bymevpn-site/dist;
+# location ^~ /api/ {
+#     proxy_pass http://127.0.0.1:8080;
+#     proxy_http_version 1.1;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+# }
+# location / {
+#     try_files $uri $uri/ /app/index.html;
+# }
+
+# Main host (bymevpn.duckdns.org): add only this cabinet fallback:
+# location ^~ /my/ {
+#     try_files $uri $uri/ /my/index.html;
+# }
+#
+# Do not replace the existing /app/ route on the main host: the bot backend
+# already uses it for the Android installer/update page.
