@@ -24,3 +24,5 @@ jobs:
         run: npm ci
       - name: Production build
         run: npm run build
+      - name: Subdomain and route smoke test
+        run: node scripts/smoke-preview.mjs
