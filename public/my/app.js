@@ -1206,7 +1206,7 @@
     giftItem.code = `gift:${gift.term}`;
     return giftItem;
   }, () => renderGiftPay());
-  const cardImage = (design, term) => `/img/cards/${design}-${term}.jpg`;
+  const cardImage = (design, term) => `/img/cards/${design === "largo" ? "byme" : design}-${["m1", "m3", "m6", "m12"].includes(term) ? term : "m3"}.svg`;
 
   async function renderGifts() {
     try {
