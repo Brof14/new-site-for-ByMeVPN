@@ -1261,6 +1261,8 @@
       $("[data-fr-qr]").hidden = true;
       return;
     }
+    $("[data-fr-share]").hidden = false;
+    $("[data-fr-copy]").hidden = false;
     countUp($("[data-fr-invited]"), data.invited);
     countUp($("[data-fr-paying]"), data.paying);
     countUp($("[data-fr-earned]"), data.partner_kop, rubRolling(data.partner_kop));
