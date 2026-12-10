@@ -660,7 +660,7 @@
       await done(button);
       await refresh();
       await moment({ title: "Пробный период включён", big: "3 дня", note: "Все страны без оплаты. Теперь подключите устройство — это минута." });
-      navigate("/my/connect");
+      navigate(pagePath("connect"));
     } catch (failure) {
       toast(failure.message);
     } finally {
@@ -725,7 +725,7 @@
       const data = me.data;
       $("[data-none-actions]").replaceChildren(
         ...(data.trial_available ? [actionButton("Попробовать бесплатно", { onClick: startTrial })] : []),
-        actionButton("Выбрать срок", { href: "/my/pay", ghost: data.trial_available }),
+        actionButton("Выбрать срок", { href: pagePath("pay"), ghost: data.trial_available }),
       );
       return;
     }
