@@ -67,7 +67,7 @@
     if (path === "/api/partner") return `${WEB_API}/partner`;
     if (path === "/api/trial") return `${WEB_API}/subscription/trial`;
     if (path === "/api/connection") return `${WEB_API}/connection`;
-    const unlink = path.match(/^\\/api\\/devices\\/([^/]+)\\/unlink$/);
+    const unlink = path.match(/^\/api\/devices\/([^/]+)\/unlink$/);
     if (unlink) return `${WEB_API}/devices/${unlink[1]}/unlink`;
     return path;
   }
