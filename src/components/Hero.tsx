@@ -8,7 +8,7 @@ interface HeroProps {
 const PHONE_SCREENS = [
   {
     src: '/img/app-home.webp?v=8',
-    alt: 'Главный экран приложения LargoVPN: золотая карта подписки',
+    alt: 'Главный экран приложения ByMeVPN: золотая карта подписки',
     eager: true,
   },
   {
@@ -303,7 +303,7 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
           дня&nbsp;— бесплатно.
         </p>
         <div className="hero__cta" data-hero-in>
-          <a className="btn" href="https://t.me/largovpnsbot?start=site">
+          <a className="btn" href="https://t.me/ByMeVPNbot?start=site">
             Попробовать бесплатно
           </a>
           <a className="link" href="#steps">
@@ -313,7 +313,7 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
             Посмотреть приложение
           </a>
         </div>
-        <a className="hero__qr" href="https://t.me/largovpnsbot?start=site" data-hero-in>
+        <a className="hero__qr" href="https://t.me/ByMeVPNbot?start=site" data-hero-in>
           <img
             src="/img/qr-bot.png?v=1"
             alt="QR-код: открыть бота в Telegram"
