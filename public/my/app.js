@@ -1496,7 +1496,9 @@
     emailCodeForm.remove();
     passForm.remove();
     $("[data-pr-pass-title]").textContent = "Пароль";
-    $("[data-pr-pass-note]").textContent = "Управление паролем доступно через восстановление доступа на экране входа.";
+    $("[data-pr-pass-note]").textContent = email
+      ? "Пароль можно восстановить по этой почте на экране входа."
+      : "Для этого аккаунта используется вход через Telegram; пароль не требуется.";
     $("[data-pr-telegram]").textContent = telegram
       ? "Telegram подключён. Через него можно безопасно входить в ByMeVPN."
       : "Для аккаунта не найден привязанный Telegram.";
