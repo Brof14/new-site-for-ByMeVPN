@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1280" viewBox="0 0 600 1280"><defs>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#158fff"/><stop offset=".52" stop-color="#27d5e8"/><stop offset="1" stop-color="#6be6bc"/></linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153b52"/><stop offset=".52" stop-color="#10283b"/><stop offset="1" stop-color="#0b1928"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#158fff" stop-opacity=".25"/><stop offset="1" stop-color="#158fff" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+  <style>
+    .t{font-family:Onest,Arial,sans-serif;fill:#f3f7fb}
+    .muted{fill:#a9b9c8;font-family:Onest,Arial,sans-serif}
+    .display{font-family:Onest,Arial,sans-serif;font-weight:700;fill:#f3f7fb}
+    .small{font-size:17px}.body{font-size:21px}.h{font-size:29px;font-weight:700}
+    .brand{font-family:Onest,Arial,sans-serif;font-weight:800;fill:#f3f7fb}
+  </style>
+</defs>
+<rect width="600" height="1280" rx="48" fill="#07111d"/>
+<ellipse cx="550" cy="20" rx="330" ry="330" fill="url(#glow)"/>
+<ellipse cx="0" cy="600" rx="250" ry="320" fill="#27d5e8" opacity=".035"/>
+<text x="38" y="82" class="display" font-size="42">Продление</text><text x="38" y="132" class="muted body">Новые дни добавятся к оставшимся.</text><text x="38" y="164" class="muted body">Ничего не сгорит.</text>
+<rect x="28" y="205" width="544" height="168" rx="26" fill="#102638" stroke="url(#brand)" stroke-width="3"/><rect x="54" y="248" width="72" height="48" rx="10" fill="url(#brand)"/><text x="154" y="270" class="display" font-size="27">12 месяцев</text><text x="154" y="314" class="muted body">3,2 ₽ в день · выгода 24%</text><text x="536" y="274" text-anchor="end" class="display" font-size="29">1 169 ₽</text><rect x="414" y="318" width="122" height="34" rx="17" fill="#6be6bc" fill-opacity=".16"/><text x="475" y="341" text-anchor="middle" fill="#6be6bc" font-family="Onest" font-size="16" font-weight="700">Выгодно</text>
+<g><rect x="28" y="395" width="544" height="142" rx="24" fill="#101d2b"/><rect x="54" y="442" width="72" height="48" rx="10" fill="#173b4b"/><text x="154" y="462" class="display" font-size="26">1 месяц</text><text x="154" y="500" class="muted body">4,3 ₽ в день</text><text x="536" y="474" text-anchor="end" class="display" font-size="29">129 ₽</text>
+<rect x="28" y="555" width="544" height="142" rx="24" fill="#101d2b"/><rect x="54" y="602" width="72" height="48" rx="10" fill="#173b4b"/><text x="154" y="622" class="display" font-size="26">3 месяца</text><text x="154" y="660" class="muted body">3,9 ₽ в день · выгода 9%</text><text x="536" y="634" text-anchor="end" class="display" font-size="29">349 ₽</text>
+<rect x="28" y="715" width="544" height="142" rx="24" fill="#101d2b"/><rect x="54" y="762" width="72" height="48" rx="10" fill="#c7d2dc"/><text x="154" y="782" class="display" font-size="26">6 месяцев</text><text x="154" y="820" class="muted body">3,6 ₽ в день · выгода 16%</text><text x="536" y="794" text-anchor="end" class="display" font-size="29">649 ₽</text></g>
+<rect x="28" y="890" width="352" height="76" rx="22" fill="#101d2b" stroke="#ffffff" stroke-opacity=".12"/><text x="56" y="937" class="muted body">Промокод</text><rect x="396" y="890" width="176" height="76" rx="22" fill="#142638"/><text x="484" y="937" text-anchor="middle" class="t body">Применить</text>
+<rect x="28" y="1000" width="544" height="86" rx="26" fill="url(#brand)"/><text x="300" y="1054" text-anchor="middle" fill="#061521" font-family="Onest" font-size="23" font-weight="800">Оплатить подписку</text>
+<text x="300" y="1150" text-anchor="middle" class="muted small">Без автопродления · Без скрытых платежей</text></svg>
