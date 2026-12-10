@@ -1,5 +1,5 @@
 // Mock-API личного кабинета ByMeVPN для локальной копии сайта.
-// Плагин Vite: в dev- и preview-сервере отвечает на все пути /api/* демо-данными.
+// Плагин Vite: локальные тестовые ответы для интерфейса; авторизацию и QR не имитирует.
 // Остальные запросы не трогает. Без зависимостей, чистый ESM.
 
 const DAY = 86400000;
@@ -23,14 +23,6 @@ const GIFTS = [
     link: "https://t.me/ByMeVPNbot",
   },
 ];
-
-const QR_SVG = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 440 440" role="img" aria-label="ByMeVPN">',
-  '<rect x="0" y="0" width="440" height="440" fill="#ffffff"/>',
-  '<rect x="8" y="8" width="424" height="424" fill="none" stroke="#000000" stroke-width="4"/>',
-  '<text x="220" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" fill="#000000">ByMeVPN</text>',
-  "</svg>",
-].join("");
 
 function iso(offsetMs) {
   return new Date(Date.now() + offsetMs).toISOString();
@@ -78,11 +70,11 @@ function readBody(req) {
 
 function hasSession(req) {
   const cookie = String(req.headers?.cookie || "");
-  return cookie.split(";").some((part) => part.trim().startsWith("bymevpn_demo_web="));
+  return cookie.split(";").some((part) => part.trim().startsWith("bymevpn_local_preview_v2="));
 }
 
 function setCookie(res, value, maxAge) {
-  const attrs = ["bymevpn_demo_web=" + value, "Path=/", "SameSite=Lax"];
+  const attrs = ["bymevpn_local_preview_v2=" + value, "Path=/", "SameSite=Lax"];
   if (maxAge !== undefined) attrs.push("Max-Age=" + maxAge);
   res.setHeader("Set-Cookie", attrs.join("; "));
 }
@@ -94,16 +86,8 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function sendSvg(res) {
-  res.statusCode = 200;
-  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  res.end(QR_SVG);
-}
-
 export function mockApiPlugin() {
-  // Один общий счётчик: через 3 секунды после старта входа через Telegram вход считается подтверждённым.
-  let webLoginStartedAt = 0;
+  // Локальный mock никогда не выдаёт действующую пользовательскую сессию.
   let announced = false;
 
   const announce = () => {
@@ -215,99 +199,27 @@ export function mockApiPlugin() {
     const method = String(req.method || "GET").toUpperCase();
     const body = method === "POST" || method === "PUT" || method === "PATCH" ? await readBody(req) : {};
 
-    // --- Вход через Telegram: через 3 секунды после запроса ссылки вход считается подтверждённым.
-    if (pathname === "/api/web/login" && method === "POST") {
-      if (!webLoginStartedAt) webLoginStartedAt = Date.now();
-      sendJson(res, 200, { status: "pending", url: "https://t.me/ByMeVPNbot", expires_in: 600 });
-      return;
-    }
-    if (pathname === "/api/web/login" && method === "GET") {
-      const active = webLoginStartedAt > 0 && Date.now() - webLoginStartedAt >= 3000;
-      if (active) {
-        setCookie(res, "demo");
-        sendJson(res, 200, { status: "active" });
-      } else {
-        sendJson(res, 200, { status: "pending", url: "https://t.me/ByMeVPNbot", expires_in: 600 });
-      }
+    // Mock API never confirms Telegram, password or email authentication.
+    // Real authentication must be handled by the ByMeVPN backend.
+    if (pathname === "/api/web/login" && (method === "POST" || method === "GET")) {
+      sendJson(res, 503, { error: "Локальный mock API не поддерживает авторизацию. Подключите backend ByMeVPN." });
       return;
     }
     if (pathname === "/api/web/login/qr" && method === "GET") {
-      sendSvg(res);
+      sendJson(res, 503, { error: "QR для входа формируется только реальным backend." });
       return;
     }
-
-    // --- Демо-вход без пароля: удобно для локального просмотра кабинета.
-    // Выдаёт ту же cookie, что и обычный вход, и уводит в кабинет.
-    if (pathname === "/api/demo/session" && method === "GET") {
-      setCookie(res, "demo");
-      res.statusCode = 302;
-      res.setHeader("Location", "/my/");
-      res.end();
+    if (pathname === "/api/demo/session") {
+      sendJson(res, 404, { error: "Демо-вход отключён." });
       return;
     }
-
-    // --- Аутентификация
-    if (pathname === "/api/auth/login" && method === "POST") {
-      const password = String(body.password || "");
-      if (password.length < 8) {
-        sendJson(res, 400, { error: "Пароль — не короче 8 знаков." });
+    if (pathname.startsWith("/api/auth/") || pathname.startsWith("/api/email/")) {
+      if (pathname.endsWith("/logout") || pathname.endsWith("/logout-all")) {
+        setCookie(res, "", 0);
+        sendJson(res, 200, { ok: true });
         return;
       }
-      setCookie(res, "demo");
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/register" && method === "POST") {
-      sendJson(res, 200, { ok: true, resend_in: 60 });
-      return;
-    }
-    if (pathname === "/api/auth/register/confirm" && method === "POST") {
-      setCookie(res, "demo");
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/reset" && method === "POST") {
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/reset/confirm" && method === "POST") {
-      setCookie(res, "demo");
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/password" && method === "POST") {
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/logout-all" && method === "POST") {
-      setCookie(res, "", 0);
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/auth/telegram/link" && method === "POST") {
-      sendJson(res, 200, {
-        ok: true,
-        token: "demo-link",
-        expires_in: 600,
-        url: "https://t.me/ByMeVPNbot",
-        qr: QR_SVG,
-      });
-      return;
-    }
-    if (pathname === "/api/auth/telegram/link" && method === "GET") {
-      sendJson(res, 200, { status: "pending" });
-      return;
-    }
-    if (pathname === "/api/email/code" && method === "POST") {
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/email/confirm" && method === "POST") {
-      sendJson(res, 200, { ok: true });
-      return;
-    }
-    if (pathname === "/api/email/merge" && method === "POST") {
-      sendJson(res, 200, { ok: true });
+      sendJson(res, 503, { error: "Локальный mock API не поддерживает авторизацию. Подключите backend ByMeVPN." });
       return;
     }
     if (pathname === "/api/web/logout" && method === "POST") {
@@ -316,9 +228,9 @@ export function mockApiPlugin() {
       return;
     }
 
-    // --- QR
+    // QR должен генерироваться backend: не выдаём фиктивную картинку вместо кода.
     if ((pathname === "/api/qr" || pathname === "/api/invite/qr") && method === "GET") {
-      sendSvg(res);
+      sendJson(res, 503, { error: "QR-код формируется только реальным backend." });
       return;
     }
 

@@ -17,6 +17,7 @@ const server = spawn(process.execPath, [
   env: {
     ...process.env,
     BYMEVPN_ALLOWED_HOSTS: 'bymevpn.duckdns.org,my.bymevpn.duckdns.org,app.bymevpn.duckdns.org',
+    BYMEVPN_ENABLE_MOCK_API: '0',
   },
 });
 
@@ -34,6 +35,7 @@ function request(path, host = '127.0.0.1') {
       response.on('end', () => resolve({
         status: response.statusCode,
         contentType: response.headers['content-type'] || '',
+        setCookie: response.headers['set-cookie'] || null,
         body,
       }));
     });
@@ -102,10 +104,17 @@ try {
   assertOk(logo, 'shared logo on my. host');
   assert.match(logo.contentType, /image\/png/, 'shared logo must be served as PNG');
 
+  const demoSession = await request('/api/demo/session', 'my.bymevpn.duckdns.org');
+  assert.notEqual(demoSession.status, 302, 'production preview must not provide a demo-login redirect');
+  assert.equal(demoSession.setCookie, null, 'production preview must not issue a demo session cookie');
+
+  const mockLogin = await request('/api/web/login', 'my.bymevpn.duckdns.org');
+  assert.equal(mockLogin.setCookie, null, 'production preview must not issue a login cookie');
+
   const mainAppPath = await request('/app/', 'bymevpn.duckdns.org');
   assert.equal(mainAppPath.status, 404, 'main-host /app/ is reserved for the backend and must not serve Mini App');
 
-  console.log('Preview smoke test passed: main site, cabinet routes on both host modes, Mini App host, static assets and reserved main-host /app/.');
+  console.log('Preview smoke test passed: main site, cabinet routes, Mini App, assets, disabled mock auth and reserved main-host /app/.');
 } finally {
   server.kill('SIGTERM');
 }

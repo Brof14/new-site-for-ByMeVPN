@@ -826,7 +826,7 @@
   // --- Оплата. Выбранная покупка — справа в «К оплате»: срок, место для устройства или пополнение
 
   const pay = { tariffs: null, item: null };
-  const PAY_KEY = "largo-web:pay-return";
+  const PAY_KEY = "bymevpn-web:pay-return";
 
   // Расчёт цены с сервера (/api/quote) для панели оплаты root: строки цены, итог, выбор устройств и
   // сколько выйдет с комиссией каждой платёжки. Тот же расчёт сервер выставит при оплате.
@@ -1134,8 +1134,8 @@
 
   // --- Друзья
 
-  const REF_KEY = "largo-web:ref";
-  const GIFT_KEY = "largo-web:gift";
+  const REF_KEY = "bymevpn-web:ref";
+  const GIFT_KEY = "bymevpn-web:gift";
   const friends = { data: null, qr: null };
 
   async function share(url, text) {

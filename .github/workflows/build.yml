@@ -26,3 +26,5 @@ jobs:
         run: npm run build
       - name: Subdomain and route smoke test
         run: node scripts/smoke-preview.mjs
+      - name: Mock API authentication safety test
+        run: node scripts/smoke-mock-api.mjs
