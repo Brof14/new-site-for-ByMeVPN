@@ -22,7 +22,7 @@
   // Личный кабинет на сайте (shell.js): вход через бота, сессия в cookie
   const web = tg.initData === "web";
   // Кабинет на сайте: my. рядом с адресом приложения (app.), на стенде — боевой адрес
-  const SITE_HOST = "my.bymevpn.duckdns.org";
+  const SITE_HOST = location.hostname.startsWith("app.") ? `my.${location.hostname.slice(4)}` : location.hostname;
 
   // Шапка, фон и нижняя полоса Telegram — в цвет приложения
   tg.ready();
