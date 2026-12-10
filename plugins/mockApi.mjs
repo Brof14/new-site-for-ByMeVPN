@@ -1,5 +1,5 @@
 // Mock-API личного кабинета ByMeVPN для локальной копии сайта.
-// Плагин Vite: в dev- и preview-сервере отвечает на все пути /api/* демо-данными.
+// Плагин Vite: локальные тестовые ответы для интерфейса; авторизацию и QR не имитирует.
 // Остальные запросы не трогает. Без зависимостей, чистый ESM.
 
 const DAY = 86400000;
@@ -23,14 +23,6 @@ const GIFTS = [
     link: "https://t.me/ByMeVPNbot",
   },
 ];
-
-const QR_SVG = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 440 440" role="img" aria-label="ByMeVPN">',
-  '<rect x="0" y="0" width="440" height="440" fill="#ffffff"/>',
-  '<rect x="8" y="8" width="424" height="424" fill="none" stroke="#000000" stroke-width="4"/>',
-  '<text x="220" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" fill="#000000">ByMeVPN</text>',
-  "</svg>",
-].join("");
 
 function iso(offsetMs) {
   return new Date(Date.now() + offsetMs).toISOString();
@@ -92,13 +84,6 @@ function sendJson(res, status, data) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(data));
-}
-
-function sendSvg(res) {
-  res.statusCode = 200;
-  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  res.end(QR_SVG);
 }
 
 export function mockApiPlugin() {
@@ -243,9 +228,9 @@ export function mockApiPlugin() {
       return;
     }
 
-    // --- QR
+    // QR должен генерироваться backend: не выдаём фиктивную картинку вместо кода.
     if ((pathname === "/api/qr" || pathname === "/api/invite/qr") && method === "GET") {
-      sendSvg(res);
+      sendJson(res, 503, { error: "QR-код формируется только реальным backend." });
       return;
     }
 
