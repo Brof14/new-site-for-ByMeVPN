@@ -54,7 +54,7 @@
     }
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
   // app.js берёт отсюда лягушку для главной и новогоднюю подарочную карту
-  window.largoHoliday = { frog: `/img/ny/${stage[1]}.webp` };
+  window.bymeHoliday = { frog: `/img/ny/${stage[1]}.webp` };
 
   // Гирлянда во всю ширину любого экрана: шнур провисает дугами (рисуется кодом), на нём лампочки
   // из праздничной картинки. Лампочки зажигаются по очереди, потом тихо «дышат».
