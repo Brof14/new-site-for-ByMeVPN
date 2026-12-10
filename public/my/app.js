@@ -517,10 +517,7 @@
     renderMe();
     renderHome();
     screen("home");
-    const pendingGift = memo(GIFT_KEY);
-    if (pendingGift && (AUTH_PATHS.has(location.pathname) || isRootPath())) {
-      history.replaceState({}, "", `${pagePath("gift")}#${pendingGift}`);
-    }
+    memo(GIFT_KEY, null);
     const currentPath = normalizePath(location.pathname);
     const path = AUTH_PATHS.has(currentPath) ? HOME : currentPath;
     route(path, { replace: true });
@@ -550,7 +547,12 @@
 
   function route(pathname, { replace = false, hash = location.hash.slice(1), back = false } = {}) {
     pathname = normalizePath(pathname);
-    const page = PAGE_OF_PATH[pathname] || "home";
+    let page = PAGE_OF_PATH[pathname] || "home";
+    if (page === "gifts" || page === "gift") {
+      page = "home";
+      pathname = HOME;
+      history.replaceState({}, "", HOME);
+    }
     const same = page === shownPage;
     if (shownPage && !same) scrolls.set(shownPage, window.scrollY);
     if (replace) history.replaceState({}, "", (PAGE_OF_PATH[pathname] ? pathname : HOME) + (hash ? `#${hash}` : ""));
@@ -999,7 +1001,7 @@
         type: "button", role: "radio", class: `plan card${plan.tier === "green" ? "" : ` is-${plan.tier}`}`,
         "aria-checked": String(pay.item.code === plan.code),
       });
-      button.append(el("span", { class: "plan__title" }, plan.title), el("span", { class: "plan__price" }, `${plan.rub.toLocaleString("ru-RU")} ₽`));
+      button.append(el("span", { class: "plan__title" }, plan.title), el("span", { class: "plan__price" }, `от ${plan.rub.toLocaleString("ru-RU")} ₽`));
       const foot = el("span", { class: "plan__foot" });
       foot.append(el("span", { class: "plan__per" }, plan.months > 1 ? `${plan.per_month} ₽/мес` : `${plan.days} дней`));
       if (plan.save > 0) foot.append(el("span", { class: "plan__save" }, `−${plan.save}%`));
@@ -1008,8 +1010,8 @@
       return button;
     }));
     $("[data-plans-note]").textContent = sub && sub.status === "active"
-      ? "Новый срок добавится к оставшимся дням. Подписка не продлевается сама."
-      : "Чем дольше срок, тем дешевле месяц. Подписка не продлевается сама.";
+      ? "Новый срок добавится к оставшимся дням. Цена от тарифа на 2 устройства; лимит можно изменить ниже."
+      : "Чем дольше срок, тем дешевле месяц. Цена от тарифа на 2 устройства; лимит можно изменить ниже.";
 
     const device = data.devices;
     $("[data-device-block]").hidden = !device.available && !device.reason;
