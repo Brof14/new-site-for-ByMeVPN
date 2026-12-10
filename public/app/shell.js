@@ -100,7 +100,7 @@
       shell.tell(link);
     }
   }
-  window.LargoShell = shell;
+  window.ByMeShell = shell;
 
   function bigButton(secondary) {
     const el = element("button", `demo-button${secondary ? " demo-button--second" : ""}`);
