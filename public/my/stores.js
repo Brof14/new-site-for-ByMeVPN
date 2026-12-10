@@ -16,10 +16,10 @@ window.ByMeStores = (() => {
   return {
     // Своё приложение для Android: вход через Telegram, подписку в него добавлять не нужно.
     // Постоянная ссылка на последнюю версию (app/tools/publish_release.sh)
-    ownAndroid: "https://bymevpn.duckdns.org/android/ByMeVPN.apk",
+    ownAndroid: "https://github.com/Brof14/ByMeVPN-app/releases/latest",
     // Для Windows — установщик; на ноутбуках с ARM (Snapdragon) — свой
-    ownWindows: "https://bymevpn.duckdns.org/windows/ByMeVPN-Setup-x64.exe",
-    ownWindowsArm: "https://bymevpn.duckdns.org/windows/ByMeVPN-Setup-arm64.exe",
+    ownWindows: "https://github.com/Brof14/ByMeVPN-app-windows/releases/latest",
+    ownWindowsArm: "https://github.com/Brof14/ByMeVPN-app-windows/releases/latest",
     forPlatform(platform) {
       const apple = { main: HAPP_WORLD, more: [INCY_APPLE] };
       return {
