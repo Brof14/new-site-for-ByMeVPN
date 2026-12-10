@@ -4,11 +4,19 @@
 # Replace example hostnames and the dist root with the actual deployment values.
 # Keep the existing TLS certificate and backend security settings.
 
-# Main host (bymevpn.duckdns.org): add these inside the existing HTTPS server block.
+# Main host (bymevpn2.duckdns.org): add these inside the existing HTTPS server block.
 # root /var/www/bymevpn-site/dist;
 # location = /my { return 301 /my/; }
 # location ^~ /my/ {
 #     try_files $uri $uri/ /my/index.html;
+# }
+# location ^~ /api/ {
+#     proxy_pass http://127.0.0.1:8080;
+#     proxy_http_version 1.1;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
 # }
 
 # my.example.com
