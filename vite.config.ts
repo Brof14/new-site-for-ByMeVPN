@@ -5,26 +5,48 @@ import { join } from 'node:path';
 import { mockApiPlugin } from './plugins/mockApi.mjs';
 
 /**
- * Личный кабинет (my.<домен>) и демо-приложение (app.<домен>) —
- * отдельные статические приложения внутри этого проекта. Разложены они по
- * префиксам /my/ и /app/, а адреса вида /my/connect или /app/ без файла
- * отдаются их собственным index.html (внутри каждого приложения своя
- * маршрутизация по pathname).
+ * Кабинет и Mini App — отдельные статические приложения.
+ * Поддерживаются оба варианта адреса:
+ *   основной домен: /my/ и /app/
+ *   поддомены:      my.<домен>/ и app.<домен>/
+ *
+ * На поддоменах API остаётся отдельным маршрутом и передаётся backend proxy.
  */
 function subAppsPlugin(): Plugin {
-  const resolveTarget = (url: string, root: string): string | null => {
-    const path = (url.split('?')[0] || '').split('#')[0];
+  const resolveTarget = (url: string, root: string, hostname: string): string | null => {
+    const [path = '/', ...queryParts] = url.split('?');
+    const query = queryParts.length ? `?${queryParts.join('?')}` : '';
+    const exists = (candidate: string) => existsSync(join(root, candidate.replace(/^\/+/, '')));
+
+    // API не должен попадать в HTML fallback: его обслуживает backend.
+    if (path === '/api' || path.startsWith('/api/')) return null;
+
+    // На выделенных поддоменах корень и неизвестные SPA-маршруты ведут
+    // в приложение, а реальные статические файлы продолжают отдаваться как есть.
+    if (hostname.startsWith('my.')) {
+      if (path === '/') return `/my/index.html${query}`;
+      if (exists(path)) return null;
+      return `/my/index.html${query}`;
+    }
+    if (hostname.startsWith('app.')) {
+      if (path === '/') return `/app/index.html${query}`;
+      if (exists(path)) return null;
+      return `/app/index.html${query}`;
+    }
+
+    // Совместимость с основным доменом: /my/* и /app/*.
     for (const prefix of ['/my', '/app']) {
       if (path === prefix || path.startsWith(`${prefix}/`)) {
-        if (path !== prefix && existsSync(join(root, path))) return null;
-        return `${prefix}/index.html`;
+        if (path !== prefix && exists(path)) return null;
+        return `${prefix}/index.html${query}`;
       }
     }
     return null;
   };
 
   const middleware = (root: string) => (req: any, _res: any, next: () => void) => {
-    const target = resolveTarget(req.url || '', root);
+    const hostname = String(req.headers?.host || '').split(':')[0].toLowerCase();
+    const target = resolveTarget(req.url || '/', root, hostname);
     if (!target) return next();
     req.url = target;
     next();
