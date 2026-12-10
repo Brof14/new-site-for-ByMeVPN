@@ -1,0 +1,50 @@
+/* Новогоднее оформление мини-приложения (holiday.js ставит html.ny с 1 декабря по 14 января).
+   К фирменному зелёному два тёплых цвета с праздничных картинок: золото гирлянды — для цифр,
+   брусника — только для ленты. Без html.ny ничего из этого не действует. */
+html.ny { --ny-gold: #e8b04b; --ny-berry: #8e2430; }
+
+/* Тёплый свет из угла, как от лампы на баннерах бота */
+html.ny body::before {
+  content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(90% 55% at 0% 0%, rgba(232, 176, 75, .1), transparent 70%);
+}
+
+/* Снег поверх всего, но сквозь него всё нажимается */
+.ny-snow { position: fixed; z-index: 30; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Гирлянда в шапке во всю ширину: шнур дугами и лампочки (holiday.js раскладывает их по ширине) */
+.ny-garland { position: relative; height: 54px; margin: -12px -20px 2px; pointer-events: none; --bulb: 17px; }
+.ny-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ny-cord { fill: none; stroke: #3b4c40; stroke-width: 2.2; stroke-linecap: round; }
+.ny-bulb { position: absolute; width: var(--bulb); translate: -50% -4px; rotate: var(--tilt, 0deg); transform-origin: 50% 0; }
+.ny-bulb img { position: relative; display: block; width: 100%; height: auto; filter: brightness(.55) saturate(.7); animation: ny-lit .5s calc(var(--i) * .09s + .3s) ease-out forwards; }
+/* Свечение вокруг стекла */
+.ny-bulb i {
+  position: absolute; left: 50%; top: 66%; width: calc(var(--bulb) * 3); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 120, .55), rgba(255, 170, 60, .16) 42%, transparent 70%);
+  opacity: 0; animation: ny-on .5s calc(var(--i) * .09s + .3s) ease-out forwards, ny-breathe 3.2s calc(var(--i) * .37s + 1.6s) ease-in-out infinite;
+}
+@keyframes ny-lit { to { filter: none; } }
+@keyframes ny-on { to { opacity: 1; } }
+@keyframes ny-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+/* Отсчёт до Нового года: крупная золотая цифра */
+.ny-count { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+.ny-count b { font: 600 34px/1 var(--display); letter-spacing: -.03em; color: var(--ny-gold); font-variant-numeric: tabular-nums; }
+.ny-count span { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view[data-view="home"] .ny-count + .pass { margin-top: 10px; }
+
+/* Зимняя карта подписки: снежинка выгравирована в углу, как текст на металле */
+.ny-flake {
+  position: absolute; z-index: 0; right: -18px; top: -18px; width: 120px; height: 120px; pointer-events: none;
+  background: currentColor; opacity: .09;
+  -webkit-mask: url("/img/ny/snowflake.svg") center / contain no-repeat; mask: url("/img/ny/snowflake.svg") center / contain no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .35));
+}
+.pass.is-silver .ny-flake, .pass.is-gold .ny-flake { opacity: .14; }
+.pass.is-off .ny-flake { opacity: .05; }
+
+/* Новогодняя подарочная карта: тёмно-зелёный бархат с бордовой лентой (картинка из /img/ny) */
+.gcard--newyear { --card: url("/img/ny/gift-paper.webp") center / cover, #10281c; }
+.gcard--newyear .gcard__frog { height: 80%; max-width: 50%; right: 4px; bottom: 2px; }
+.gift-peek.gcard--newyear { background: linear-gradient(135deg, #1a3a29, #0f2219 60%, #6e1c25); }

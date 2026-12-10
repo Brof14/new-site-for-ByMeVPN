@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LargoVPN — личный кабинет</title>
+  <meta name="description" content="Личный кабинет LargoVPN: подписка, оплата и устройства.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0f0c">
+  <link rel="icon" type="image/png" href="/img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" as="font" href="/fonts/unbounded-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/fonts/onest-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/my/app.css">
+  <script src="/my/stores.js" defer></script>
+  <script src="/my/app.js" defer></script>
+</head>
+<body>
+<!-- Личный кабинет LargoVPN (web/): вход и регистрация, дальше — кабинет. Макет: web/mockups/b.html -->
+
+<div class="boot" data-screen="boot" aria-busy="true" aria-label="Загрузка"><span class="logo boot__mark">Largo<span>VPN</span></span></div>
+
+<!-- ============ Вход, регистрация, код, сброс пароля, Telegram ============ -->
+<main class="auth" data-screen="auth" hidden>
+  <a class="logo auth__logo" href="/">Largo<span>VPN</span></a>
+
+  <!-- Три карты по сроку подписки: зелёная, серебряная, золотая -->
+  <div class="fan" aria-hidden="true">
+    <div class="card is-gold"><span class="logo">Largo<span>VPN</span></span></div>
+    <div class="card is-silver"><span class="logo">Largo<span>VPN</span></span></div>
+    <div class="card"><span class="logo">Largo<span>VPN</span></span><img class="card__frog" src="/img/frog-wave-s.webp" alt="" width="337" height="430"></div>
+  </div>
+
+  <!-- Вход и регистрация: одна форма, вкладки сверху -->
+  <section class="step" data-step="login">
+    <h1 data-title>Вход в LargoVPN</h1>
+    <p class="lead" data-lead>Подписка, оплата и устройства без Telegram</p>
+    <div class="tabs" role="tablist" aria-label="Вход или регистрация" data-tabs>
+      <span class="tabs__thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" data-tab="login" aria-selected="true">Вход</button>
+      <button type="button" role="tab" data-tab="register" aria-selected="false">Регистрация</button>
+    </div>
+    <form class="form" data-form="account" novalidate>
+      <label class="input"><input name="email" type="email" placeholder="Почта" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-label="Почта" required></label>
+      <label class="input"><input name="password" type="password" placeholder="Пароль" autocomplete="current-password" minlength="8" maxlength="128" aria-label="Пароль" required><button class="input__eye" type="button" data-eye>Показать</button></label>
+      <div class="reveal" data-only="register"><div class="reveal__in"><p class="hint">Не короче 8 знаков</p></div></div>
+      <div class="reveal" data-only="login"><div class="reveal__in"><div class="row"><button class="textbtn" type="button" data-go="forgot">Забыли пароль?</button></div></div></div>
+      <div class="reveal" data-only="register"><div class="reveal__in">
+        <label class="consent">
+          <input type="checkbox" name="consent">
+          <span>Принимаю <a href="/terms.html" target="_blank" rel="noopener">условия оферты</a> и&nbsp;<a href="/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>, согласен на&nbsp;обработку почты</span>
+        </label>
+      </div></div>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn btn--wide" type="submit" data-submit>Войти</button>
+    </form>
+    <p class="or">или</p>
+    <button class="btn btn--ghost btn--wide" type="button" data-go="telegram"><span class="tg" aria-hidden="true"><i></i></span>Войти через Telegram</button>
+  </section>
+
+  <!-- Код из письма после регистрации -->
+  <section class="step" data-step="code" hidden>
+    <h1>Проверьте почту</h1>
+    <p class="lead" data-code-lead></p>
+    <form class="form" data-form="code" novalidate>
+      <label class="otp" data-otp>
+        <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="Код из письма" required>
+        <span class="otp__cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </label>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn btn--wide" type="submit">Подтвердить</button>
+    </form>
+    <div class="links">
+      <button class="textbtn" type="button" data-resend></button>
+      <button class="textbtn" type="button" data-go="register">Другая почта</button>
+    </div>
+  </section>
+
+  <!-- Забыли пароль -->
+  <section class="step" data-step="forgot" hidden>
+    <h1>Восстановление пароля</h1>
+    <p class="lead">Пришлём на&nbsp;почту ссылку, по&nbsp;которой можно задать новый пароль</p>
+    <form class="form" data-form="forgot" novalidate>
+      <label class="input"><input name="email" type="email" placeholder="Почта" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-label="Почта" required></label>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn btn--wide" type="submit">Прислать ссылку</button>
+    </form>
+    <div class="links"><button class="textbtn" type="button" data-go="login">Вспомнил пароль</button></div>
+  </section>
+
+  <section class="step" data-step="forgot-sent" hidden>
+    <h1>Письмо в&nbsp;пути</h1>
+    <p class="lead" data-sent-lead></p>
+    <div class="links"><button class="textbtn" type="button" data-go="login">Вернуться ко входу</button></div>
+  </section>
+
+  <!-- Новый пароль по ссылке из письма: /my/reset#<номер>.<токен> -->
+  <section class="step" data-step="reset" hidden>
+    <h1>Новый пароль</h1>
+    <p class="lead">После сохранения вы войдёте, а&nbsp;на&nbsp;других устройствах вход закроется</p>
+    <form class="form" data-form="reset" novalidate>
+      <label class="input"><input name="password" type="password" placeholder="Новый пароль" autocomplete="new-password" minlength="8" maxlength="128" aria-label="Новый пароль" required><button class="input__eye" type="button" data-eye>Показать</button></label>
+      <p class="hint">Не короче 8 знаков</p>
+      <p class="error" data-error role="alert"></p>
+      <button class="btn btn--wide" type="submit">Сохранить и войти</button>
+    </form>
+  </section>
+
+  <!-- Вход через Telegram: кнопка «Войти» в боте -->
+  <section class="step" data-step="telegram" hidden>
+    <h1>Вход через Telegram</h1>
+    <p class="lead">Откройте бота и&nbsp;нажмите «Войти». Если вы пользуетесь ботом, подписка и&nbsp;баланс будут на&nbsp;месте</p>
+    <a class="btn btn--wide" data-tg-link href="https://t.me/largovpnsbot" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
+    <div class="qr" data-tg-qr hidden>
+      <div class="qr__code" data-tg-qr-img role="img" aria-label="QR-код входа"></div>
+      <p>Или наведите камеру телефона, где есть Telegram</p>
+    </div>
+    <p class="wait" data-tg-wait hidden>Ждём подтверждения в&nbsp;Telegram…</p>
+    <p class="error" data-error role="alert"></p>
+    <div class="links"><button class="textbtn" type="button" data-go="login">Войти по почте</button></div>
+  </section>
+</main>
+
+<!-- ============ Кабинет ============ -->
+<div class="shell" data-screen="home" hidden>
+  <header class="top">
+    <a class="logo" href="/my/" data-link>Largo<span>VPN</span></a>
+    <nav class="top__nav" aria-label="Разделы" data-slide>
+      <span class="slider" aria-hidden="true"></span>
+      <a href="/my/" data-link data-tab-of="home">Главная</a>
+      <a href="/my/connect" data-link data-tab-of="connect">Подключение</a>
+      <a href="/my/pay" data-link data-tab-of="pay">Оплата</a>
+      <a href="/my/friends" data-link data-tab-of="friends">Друзья</a>
+      <a href="/my/gifts" data-link data-tab-of="gifts">Подарки</a>
+    </nav>
+    <div class="top__right">
+      <a class="pill" href="/my/pay#topup" data-link data-balance title="Баланс"></a>
+      <div class="me">
+        <button class="avatar" type="button" data-me aria-haspopup="true" aria-expanded="false" aria-label="Профиль"></button>
+        <div class="me__menu" data-me-menu hidden>
+          <p class="me__who" data-me-who></p>
+          <a class="me__item" href="/my/profile" data-link>Профиль</a>
+          <button class="me__item" type="button" data-logout>Выйти</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Главная: карта подписки, что сделать дальше и плитки -->
+    <section class="page" data-page="home">
+      <div class="hero">
+        <div class="card card--hero" data-pass>
+          <div class="card__top"><span class="logo">Largo<span>VPN</span></span><span class="chip" data-chip></span></div>
+          <p class="card__days" data-days></p>
+          <p class="card__till" data-till></p>
+          <img class="card__frog" data-pass-frog src="/img/frog-play-still.webp" alt="" width="900" height="900">
+        </div>
+        <div class="hero__text">
+          <h1 data-hero-title></h1>
+          <p data-hero-text></p>
+          <div class="hero__actions" data-hero-actions></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="tile tile--wide">
+          <h2>Подключение</h2>
+          <p class="quiet">Установите Happ и добавьте подписку одним нажатием</p>
+          <div class="tile__connect">
+            <div class="qr qr--tile" data-qr-tile hidden><div class="qr__code" data-qr-img role="img" aria-label="QR-код подписки"></div></div>
+            <div>
+              <p class="quiet" data-qr-note hidden>Наведите камеру телефона на код: подписка добавится в Happ</p>
+              <div class="tile__btns"><a class="btn" href="/my/connect" data-link>Подключить устройство</a><button class="btn btn--ghost" type="button" data-copy>Скопировать ссылку</button></div>
+            </div>
+          </div>
+        </section>
+        <a class="tile tile--link" href="/my/connect#devices" data-link>
+          <h2>Устройства</h2>
+          <p class="big" data-dev-count></p>
+          <div class="dots" data-dev-dots></div>
+          <p class="quiet" data-dev-names></p>
+        </a>
+        <a class="tile tile--link" href="/my/pay#topup" data-link>
+          <h2>Баланс</h2>
+          <p class="big" data-bal></p>
+          <p class="quiet" data-bal-note></p>
+        </a>
+        <a class="tile tile--accent tile--link" href="/my/friends" data-link>
+          <h2>Друзья</h2>
+          <p class="big" data-friends></p>
+          <p class="quiet" data-friends-note></p>
+        </a>
+        <a class="tile tile--gift tile--link" href="/my/gifts" data-link>
+          <h2>Подарок</h2>
+          <p class="quiet">Подписка другу на любой срок</p>
+          <img class="gift" src="/img/cards/largo-m3.jpg" alt="" width="1280" height="840" loading="lazy">
+        </a>
+      </div>
+    </section>
+
+    <!-- Подключение: приложение для своей системы, подписка в него, телевизор, устройства -->
+    <section class="page" data-page="connect" hidden>
+      <h1 class="page__title">Подключение</h1>
+      <div class="none" data-no-sub hidden>
+        <p class="quiet">Сначала нужна подписка: после этого здесь появится ссылка и QR-код.</p>
+        <div class="hero__actions" data-none-actions></div>
+      </div>
+      <div data-has-sub>
+        <div class="seg" role="tablist" aria-label="Устройство" data-os></div>
+        <ol class="steps">
+          <li class="steps__item">
+            <h2>Установите приложение</h2>
+            <p class="quiet" data-install-note></p>
+            <div class="stores" data-stores></div>
+          </li>
+          <li class="steps__item" data-step-add>
+            <h2>Добавьте подписку</h2>
+            <p class="quiet" data-add-note>Одно нажатие — подписка появится в приложении. Останется включить VPN.</p>
+            <div class="tile__btns"><button class="btn" type="button" data-add>Добавить в Happ</button><button class="btn btn--ghost" type="button" data-copy>Скопировать ссылку</button></div>
+            <div class="qr" data-qr-connect hidden><div class="qr__code" data-qr-img role="img" aria-label="QR-код подписки"></div><p class="quiet">На другом устройстве наведите камеру на код</p></div>
+          </li>
+          <li class="steps__item" data-step-tv hidden>
+            <h2>Введите код с экрана</h2>
+            <p class="quiet">Откройте Happ на телевизоре: он покажет код. Введите его — подписка появится на экране.</p>
+            <form class="inline" data-tv-form novalidate>
+              <label class="input"><input name="code" placeholder="Код с экрана" autocomplete="off" autocapitalize="characters" maxlength="12" aria-label="Код с экрана телевизора"></label>
+              <button class="btn" type="submit">Отправить</button>
+            </form>
+            <p class="error" data-error role="alert"></p>
+          </li>
+        </ol>
+
+        <section class="devices" id="devices">
+          <div class="devices__head"><h2>Устройства</h2><span class="quiet" data-dev-limit></span></div>
+          <ul class="devices__list" data-dev-list></ul>
+          <p class="quiet devices__note">Отвязанное устройство подключится снова, как только откроет подписку, — если есть свободное место.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Оплата: срок подписки, место для устройства, пополнение баланса, промокод, история -->
+    <section class="page" data-page="pay" hidden>
+      <h1 class="page__title">Оплата</h1>
+      <div class="pay">
+        <div class="pay__main">
+          <section class="block">
+            <h2>Срок подписки</h2>
+            <p class="quiet" data-plans-note>Чем дольше срок, тем дешевле месяц. Подписка не продлевается сама.</p>
+            <div class="plans" role="radiogroup" aria-label="Срок подписки" data-plans></div>
+          </section>
+
+          <section class="block" data-device-block hidden>
+            <h2>Ещё одно устройство</h2>
+            <p class="quiet" data-device-note></p>
+            <button class="btn btn--ghost" type="button" data-device-buy></button>
+          </section>
+
+          <section class="block" id="topup">
+            <h2>Пополнить баланс</h2>
+            <p class="quiet">Баланс тратится на подписку и устройства, когда удобно.</p>
+            <div class="amounts" data-amounts></div>
+            <form class="inline" data-topup-form novalidate>
+              <label class="input"><input name="amount" inputmode="numeric" placeholder="Другая сумма, ₽" autocomplete="off" aria-label="Сумма пополнения"></label>
+              <button class="btn" type="submit">Пополнить</button>
+            </form>
+            <p class="error" data-topup-error role="alert"></p>
+          </section>
+
+          <section class="block">
+            <h2>Промокод</h2>
+            <form class="inline" data-promo-form novalidate>
+              <label class="input"><input name="code" placeholder="Промокод" autocomplete="off" autocapitalize="characters" maxlength="64" aria-label="Промокод"></label>
+              <button class="btn btn--ghost" type="submit">Применить</button>
+            </form>
+            <p class="error" data-promo-error role="alert"></p>
+          </section>
+
+          <section class="block" id="history">
+            <h2>История платежей</h2>
+            <ul class="history" data-history></ul>
+          </section>
+        </div>
+
+        <!-- Итог справа (на телефоне — под сроками): что покупаем и чем платим -->
+        <aside class="checkout" data-checkout>
+          <p class="quiet">К оплате</p>
+          <p class="checkout__sum" data-sum></p>
+          <p class="checkout__what" data-what></p>
+          <p class="checkout__discount" data-discount hidden></p>
+          <!-- Сколько устройств: «−» и «+» пересчитывают цену на сервере (/api/quote), ниже — за что платите -->
+          <div class="pick" data-pick hidden>
+            <span>Устройств</span>
+            <div class="pick__ctrl">
+              <button class="pick__btn" type="button" data-pick-less aria-label="Меньше устройств">−</button>
+              <b data-pick-value></b>
+              <button class="pick__btn" type="button" data-pick-more aria-label="Больше устройств">+</button>
+            </div>
+          </div>
+          <dl class="bill" data-bill hidden></dl>
+          <p class="bill__note" data-bill-note hidden></p>
+          <div class="checkout__btns">
+            <button class="btn btn--wide" type="button" data-pay="platega" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-pay="rollypay" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-pay="balance" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-pay="test" hidden>Тестовая оплата</button>
+          </div>
+          <p class="error" data-pay-error role="alert"></p>
+          <p class="checkout__fine">Способ оплаты выбирается на странице Platega или RollyPay. Комиссию платёжки платит покупатель, она уже в сумме на кнопке. После оплаты вы вернётесь сюда. <a href="/terms.html" target="_blank" rel="noopener">Условия оплаты и возврата</a></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Друзья: ссылка-приглашение и бонус с первой оплаты друга -->
+    <section class="page" data-page="friends" hidden>
+      <h1 class="page__title">Друзья</h1>
+      <div class="stats">
+        <div class="stat"><p class="stat__num" data-fr-invited></p><p class="quiet">пришли по ссылке</p></div>
+        <div class="stat"><p class="stat__num" data-fr-paying></p><p class="quiet">оплатили</p></div>
+        <div class="stat stat--accent"><p class="stat__num" data-fr-earned></p><p data-fr-hold></p></div>
+      </div>
+      <section class="block">
+        <h2>Ваша ссылка</h2>
+        <p class="quiet" data-fr-rule></p>
+        <div class="linkbox"><span data-fr-link></span></div>
+        <div class="tile__btns">
+          <button class="btn" type="button" data-fr-share>Поделиться</button>
+          <button class="btn btn--ghost" type="button" data-fr-copy>Скопировать</button>
+        </div>
+        <p class="quiet linkbox__alt">Без Telegram друг может зарегистрироваться на сайте: <button class="textbtn" type="button" data-fr-copy-site>скопировать ссылку на сайт</button></p>
+        <div class="qr" data-fr-qr hidden><div class="qr__code" data-fr-qr-img role="img" aria-label="QR-код приглашения"></div><p class="quiet">Покажите другу: достаточно навести камеру</p></div>
+      </section>
+    </section>
+
+    <!-- Подарки: купить карту другу, готовые карты, получить подарок по ссылке -->
+    <section class="page" data-page="gifts" hidden>
+      <h1 class="page__title">Подарки</h1>
+      <div class="pay">
+        <div class="pay__main">
+          <section class="block">
+            <h2>Подарочная карта</h2>
+            <p class="quiet">Друг получит ссылку и откроет подписку сам, когда удобно. Карта не сгорает.</p>
+            <div class="designs" role="radiogroup" aria-label="Оформление" data-designs></div>
+            <div class="seg seg--terms" role="radiogroup" aria-label="Срок" data-gift-terms></div>
+            <label class="input input--area"><textarea name="message" rows="2" maxlength="100" placeholder="Пожелание другу, если хотите" aria-label="Пожелание" data-gift-message></textarea></label>
+          </section>
+          <section class="block" id="my-gifts" data-my-gifts-block hidden>
+            <h2>Готовые карты</h2>
+            <p class="quiet">Ссылка одноразовая: подписку получит тот, кто откроет её первым.</p>
+            <ul class="gifts" data-my-gifts></ul>
+          </section>
+          <section class="block" id="redeem">
+            <h2>Получить подарок</h2>
+            <p class="quiet">Вставьте ссылку или код с подарочной карты.</p>
+            <form class="inline" data-redeem-form novalidate>
+              <label class="input"><input name="code" placeholder="Ссылка или код" autocomplete="off" spellcheck="false" aria-label="Ссылка или код подарка"></label>
+              <button class="btn" type="submit">Получить</button>
+            </form>
+            <p class="error" data-redeem-error role="alert"></p>
+          </section>
+        </div>
+        <aside class="checkout" data-gift-checkout>
+          <img class="checkout__card" data-gift-preview src="/img/cards/largo-m3.jpg" alt="" width="1280" height="840">
+          <p class="quiet">К оплате</p>
+          <p class="checkout__sum" data-gift-sum></p>
+          <p class="checkout__what" data-gift-what></p>
+          <!-- Сколько устройств: «−» и «+» пересчитывают цену на сервере (/api/quote), ниже — за что платите -->
+          <div class="pick" data-pick hidden>
+            <span>Устройств</span>
+            <div class="pick__ctrl">
+              <button class="pick__btn" type="button" data-pick-less aria-label="Меньше устройств">−</button>
+              <b data-pick-value></b>
+              <button class="pick__btn" type="button" data-pick-more aria-label="Больше устройств">+</button>
+            </div>
+          </div>
+          <dl class="bill" data-bill hidden></dl>
+          <p class="bill__note" data-bill-note hidden></p>
+          <div class="checkout__btns">
+            <button class="btn btn--wide" type="button" data-gift-pay="platega" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-gift-pay="rollypay" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-gift-pay="balance" hidden></button>
+            <button class="btn btn--ghost btn--wide" type="button" data-gift-pay="test" hidden>Тестовая оплата</button>
+          </div>
+          <p class="error" data-gift-error role="alert"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Подарок по ссылке <домен>/my/gift#<код> -->
+    <section class="page" data-page="gift" hidden>
+      <div class="giftopen">
+        <img class="giftopen__card" data-open-card src="/img/cards/largo-m3.jpg" alt="Подарочная карта LargoVPN" width="1280" height="840">
+        <h1 class="page__title" data-open-title>Вам подарили LargoVPN</h1>
+        <p class="giftopen__msg" data-open-msg hidden></p>
+        <p class="quiet" data-open-note></p>
+        <div class="hero__actions"><button class="btn" type="button" data-open-redeem>Получить подарок</button></div>
+        <p class="error" data-open-error role="alert"></p>
+      </div>
+    </section>
+
+    <!-- Профиль: почта, пароль, Telegram, выход -->
+    <section class="page" data-page="profile" hidden>
+      <h1 class="page__title">Профиль</h1>
+      <div class="profile">
+        <section class="block">
+          <h2>Почта</h2>
+          <p class="quiet" data-pr-email></p>
+          <form class="inline" data-pr-email-form novalidate>
+            <label class="input"><input name="email" type="email" placeholder="Новая почта" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-label="Новая почта"></label>
+            <button class="btn btn--ghost" type="submit">Получить код</button>
+          </form>
+          <form class="inline" data-pr-code-form hidden novalidate>
+            <label class="input"><input name="code" placeholder="Код из письма" autocomplete="one-time-code" inputmode="numeric" maxlength="6" aria-label="Код из письма"></label>
+            <button class="btn" type="submit">Подтвердить</button>
+          </form>
+          <p class="error" data-pr-email-error role="alert"></p>
+        </section>
+        <section class="block">
+          <h2 data-pr-pass-title>Пароль</h2>
+          <p class="quiet" data-pr-pass-note></p>
+          <form class="form form--narrow" data-pr-pass-form novalidate>
+            <label class="input" data-pr-old><input name="old" type="password" placeholder="Текущий пароль" autocomplete="current-password" aria-label="Текущий пароль"></label>
+            <label class="input"><input name="new" type="password" placeholder="Новый пароль" autocomplete="new-password" minlength="8" maxlength="128" aria-label="Новый пароль"><button class="input__eye" type="button" data-eye>Показать</button></label>
+            <p class="error" data-pr-pass-error role="alert"></p>
+            <button class="btn" type="submit">Сохранить пароль</button>
+          </form>
+        </section>
+        <section class="block">
+          <h2>Telegram</h2>
+          <p class="quiet" data-pr-telegram></p>
+          <!-- Привязка: ссылка в бота, там кнопка «Привязать» (bot/services/merge.py) -->
+          <button class="btn" type="button" data-pr-link hidden><span class="tg tg--dark" aria-hidden="true"><i></i></span>Привязать Telegram</button>
+          <div class="linking" data-pr-linking hidden>
+            <a class="btn" data-pr-link-open href="https://t.me/largovpnsbot" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
+            <div class="qr" data-pr-link-qr hidden>
+              <div class="qr__code" data-pr-link-qr-img role="img" aria-label="QR-код привязки"></div>
+              <p>Или наведите камеру телефона, где есть Telegram</p>
+            </div>
+            <p class="quiet linking__wait">В боте нажмите «Привязать». Ждём подтверждения…</p>
+            <button class="textbtn" type="button" data-pr-link-cancel>Отмена</button>
+          </div>
+          <p class="error" data-pr-link-error role="alert"></p>
+        </section>
+        <section class="block">
+          <h2>Выход</h2>
+          <p class="quiet">Если входили с чужого устройства или потеряли телефон — выйдите везде. Подписка и устройства с VPN останутся.</p>
+          <div class="tile__btns">
+            <button class="btn btn--ghost" type="button" data-logout>Выйти</button>
+            <button class="btn btn--danger" type="button" data-logout-all>Выйти на всех устройствах</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Разделы следующих этапов -->
+    <section class="page" data-page="soon" hidden>
+      <h1 class="page__title" data-soon-title></h1>
+      <p class="quiet">Раздел появится в следующей части. Пока его можно открыть в боте.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Разделы" data-slide>
+    <span class="slider" aria-hidden="true"></span>
+    <a href="/my/" data-link data-tab-of="home">Главная</a>
+    <a href="/my/connect" data-link data-tab-of="connect">Подключить</a>
+    <a href="/my/pay" data-link data-tab-of="pay">Оплата</a>
+    <a href="/my/profile" data-link data-tab-of="profile">Профиль</a>
+  </nav>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <!-- Большой момент: «Оплата прошла», «Подарок получен», «Пробный период включён» -->
+  <div class="moment" data-moment hidden role="dialog" aria-modal="true" aria-labelledby="moment-title">
+    <div class="moment__box">
+      <img class="moment__frog" src="/img/frog-jump.webp" alt="" width="811" height="860">
+      <h2 class="moment__title" id="moment-title" data-moment-title></h2>
+      <p class="moment__big" data-moment-big></p>
+      <p class="moment__note" data-moment-note></p>
+      <button class="btn moment__btn" type="button" data-moment-close>Отлично</button>
+    </div>
+  </div>
+
+  <!-- Подтверждение действия вместо серого окна браузера: на телефоне шторка снизу -->
+  <div class="ask" data-ask hidden role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <div class="ask__box">
+      <h2 class="ask__title" id="ask-title" data-ask-title></h2>
+      <p class="quiet" id="ask-text" data-ask-text></p>
+      <div class="ask__btns">
+        <button class="btn btn--ghost" type="button" data-ask-no>Отмена</button>
+        <button class="btn" type="button" data-ask-yes></button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

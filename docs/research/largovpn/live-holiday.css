@@ -1,0 +1,48 @@
+/* Новогоднее оформление сайта (holiday.js ставит html.ny с 1 декабря по 14 января).
+   К фирменному зелёному два тёплых цвета с праздничных картинок: золото гирлянды и брусника.
+   Без html.ny ничего из этого не действует. */
+html.ny { --ny-gold: #e8b04b; }
+
+/* Тёплый свет из угла, как от лампы на баннерах бота */
+html.ny body::before {
+  content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 60% at 0% 0%, rgba(232, 176, 75, .09), transparent 70%);
+}
+
+html.ny .hero { position: relative; }
+html.ny .hero > :not(.ny-snow):not(.ny-garland) { position: relative; z-index: 1; }
+
+/* Снег только на первом экране, за текстом и телефоном */
+/* Во всю ширину окна, даже когда первый экран уже окна (на компьютере) */
+.ny-snow { position: absolute; z-index: 0; top: 0; left: 50%; width: 100vw; height: 100%; translate: -50% 0; pointer-events: none; }
+
+/* Гирлянда под шапкой во всю ширину: шнур дугами и лампочки (holiday.js раскладывает их по ширине) */
+.ny-garland { position: absolute; z-index: 1; top: 64px; left: 50%; width: 100vw; translate: -50% 0; height: 70px; pointer-events: none; --bulb: 20px; }
+@media (min-width: 720px) { .ny-garland { height: 84px; --bulb: 26px; } }
+.ny-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ny-cord { fill: none; stroke: #3b4c40; stroke-width: 2.2; stroke-linecap: round; }
+.ny-bulb { position: absolute; width: var(--bulb); translate: -50% -4px; rotate: var(--tilt, 0deg); transform-origin: 50% 0; }
+.ny-bulb img { position: relative; display: block; width: 100%; height: auto; filter: brightness(.55) saturate(.7); animation: ny-lit .5s calc(var(--i) * .09s + .3s) ease-out forwards; }
+/* Свечение вокруг стекла */
+.ny-bulb i {
+  position: absolute; left: 50%; top: 66%; width: calc(var(--bulb) * 3); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 120, .55), rgba(255, 170, 60, .16) 42%, transparent 70%);
+  opacity: 0; animation: ny-on .5s calc(var(--i) * .09s + .3s) ease-out forwards, ny-breathe 3.2s calc(var(--i) * .37s + 1.6s) ease-in-out infinite;
+}
+@keyframes ny-lit { to { filter: none; } }
+@keyframes ny-on { to { opacity: 1; } }
+@keyframes ny-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+html.ny .hero { padding-top: 150px; }
+@media (min-width: 720px) { html.ny .hero { padding-top: 170px; } }
+
+/* Новогодний Ларго на первом экране: картинки шире обычной лягушки */
+.hero__frog.is-ny { width: 44%; left: -20%; bottom: -10%; }
+
+/* Ветка с игрушкой на карточке «12 месяцев» — подарок себе на год */
+.ny-branch {
+  position: absolute; z-index: 2; top: -46px; right: -14px; width: 120px; height: auto; pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .45));
+}
+
+/* Подвал: пожелание от руки, золотом */
+.ny-wish { width: 100%; font: 600 26px/1 "Caveat", var(--sans); color: var(--ny-gold); }

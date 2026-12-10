@@ -1,0 +1,1269 @@
+/* LargoVPN — мини-приложение. Та же система, что у сайта: тёмный фон, один зелёный акцент,
+   Unbounded для крупных цифр и заголовков, Onest для текста. Только телефон: оно открывается в Telegram. */
+
+/* Шрифты — те же файлы, что у сайта (site/fonts), отдаются нашим сервером */
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/onest-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/onest-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/unbounded-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/unbounded-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Знак рубля: в основные наборы шрифтов он не входит, поэтому отдельный крошечный файл.
+   Без него ₽ брался из системного шрифта и на каждом телефоне выглядел по-своему */
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/onest-rub.woff2") format("woff2");
+  unicode-range: U+20BD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/unbounded-rub.woff2") format("woff2");
+  unicode-range: U+20BD;
+}
+/* Рукописный шрифт: только для пожелания на обороте подарочной карты */
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/caveat-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+2116;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/caveat-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0, U+00AB, U+00BB, U+2013-2014, U+2019, U+201C-201E, U+2026;
+}
+
+:root {
+  --bg: #0b0f0c;
+  --bg-2: #121813;
+  --bg-3: #19211b;
+  --text: #f1f4ef;
+  --muted: #8d998f;
+  --line: rgba(241, 244, 239, .1);
+  --accent: #7deb9a;
+  --warn: #ffc266;
+  --danger: #ff7b7b;
+
+  --display: "Unbounded", system-ui, sans-serif;
+  --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  /* Пружины, как в iOS: движение чуть пролетает и возвращается. Там, где браузер не умеет linear(),
+     остаётся близкая кривая */
+  --spring: cubic-bezier(.2, .9, .3, 1.06);
+  --spring-bouncy: cubic-bezier(.2, .9, .3, 1.16);
+  /* Стекло, как в iOS 26: прозрачная заливка, размытие за ней и блик по верхнему краю */
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .12);
+  /* Кривая переходов между экранами в iOS */
+  --nav: cubic-bezier(.32, .72, 0, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.037, 0.129, 0.248, 0.378, 0.506, 0.622, 0.724, 0.809, 0.878, 0.931, 0.97, 0.997, 1.015, 1.025, 1.03, 1.032, 1.03, 1.027, 1.023, 1.019, 1.015, 1.011, 1.008, 1.006, 1.004, 1);
+    --spring-bouncy: linear(0, 0.061, 0.207, 0.391, 0.579, 0.749, 0.887, 0.989, 1.056, 1.093, 1.106, 1.103, 1.089, 1.07, 1.05, 1.031, 1.015, 1.003, 0.995, 0.991, 0.989, 0.989, 0.99, 0.992, 0.994, 0.996, 1);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; color: var(--text); }
+html { background: var(--bg); }
+body {
+  min-height: 100vh;
+  font: 400 16px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  /* Интерфейс, а не документ: долгое нажатие не выделяет текст кнопок */
+  -webkit-user-select: none; user-select: none;
+}
+input, textarea, .linkbox { -webkit-user-select: text; user-select: text; }
+img { display: block; max-width: 100%; height: auto; -webkit-touch-callout: none; -webkit-user-drag: none; }
+h1, h2, p, dl, dd, ol, ul { margin: 0; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+/* Рамка видна только при работе с клавиатуры: на телефоне её нет */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Цвет карты мягко растекается по фону за ней. Слой лежит под всем содержимым страницы */
+.ambient {
+  position: fixed; z-index: -1; inset: 0 0 auto; height: 74vh; pointer-events: none; opacity: 0;
+  background: radial-gradient(78% 62% at 50% 20%, var(--ambient, transparent), transparent 74%);
+  translate: calc(var(--tilt-x, 0) * 14px) calc(var(--tilt-y, 0) * 10px);
+  transition: opacity .7s;
+}
+html[data-screen="home"] .ambient { opacity: 1; }
+html[data-ambient="green"] { --ambient: rgba(125, 235, 154, .15); }
+html[data-ambient="silver"] { --ambient: rgba(196, 212, 222, .22); }
+html[data-ambient="gold"] { --ambient: rgba(224, 174, 76, .32); }
+
+.app {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  /* Отступы от выреза экрана и полосок Telegram (переменные задаёт сам Telegram) */
+  padding:
+    calc(16px + var(--tg-content-safe-area-inset-top, 0px)) 20px
+    calc(28px + var(--tg-content-safe-area-inset-bottom, 0px) + var(--tg-safe-area-inset-bottom, 0px));
+}
+.view { display: flex; flex-direction: column; }
+.view:not([data-view="home"]):not([data-view="loading"]):not(.view--message) { animation: enter .35s var(--ease); }
+html[data-nav="back"] .view:not([data-view="loading"]):not(.view--message) { animation: enter-back .35s var(--ease); }
+html[data-nav="none"] .view { animation: none; }
+/* Плавные переходы браузера заменяют появление экрана */
+.has-vt .view:not(.view--message) { animation: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+/* Переходы как в iOS: новый экран приезжает справа, прежний чуть сдвигается и темнеет. Назад наоборот */
+html[data-nav="forward"]::view-transition-old(root) { animation: nav-away-left .44s var(--nav) both; }
+html[data-nav="forward"]::view-transition-new(root) { animation: nav-from-right .44s var(--nav) both; box-shadow: -18px 0 40px rgba(0, 0, 0, .45); }
+html[data-nav="back"]::view-transition-old(root) { z-index: 1; animation: nav-away-right .44s var(--nav) both; box-shadow: -18px 0 40px rgba(0, 0, 0, .45); }
+html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s var(--nav) both; }
+@keyframes nav-away-left { to { transform: translateX(-28%); filter: brightness(.55); } }
+@keyframes nav-from-right { from { transform: translateX(100%); } }
+@keyframes nav-away-right { to { transform: translateX(100%); } }
+@keyframes nav-from-left { from { transform: translateX(-28%); filter: brightness(.55); } }
+/* Маленькая карта из списка сроков вырастает в большую на панели оплаты */
+::view-transition-group(card-grow) { z-index: 3; overflow: hidden; border-radius: 22px; animation-duration: .6s; animation-timing-function: var(--spring); }
+::view-transition-old(card-grow), ::view-transition-new(card-grow) { width: 100%; height: 100%; object-fit: cover; animation-duration: .3s; }
+::view-transition-new(sheet-panel) { animation: sheet-rise .6s var(--spring) both; }
+::view-transition-old(sheet-panel) { display: none; }
+@keyframes sheet-rise { from { transform: translateY(100%); } }
+/* Снимок страницы для перехода между экранами Safari рисует без 3D, и обе стороны карты ложатся друг
+   на друга. На время перехода отвёрнутая сторона не рисуется вовсе */
+.is-navigating .pass:not(.is-flipped) .pass__back, .is-navigating .pass.is-flipped .pass__front,
+.is-navigating .gcard:not(.is-flipped) .gcard__back, .is-navigating .gcard.is-flipped .gcard__front { visibility: hidden; }
+/* Лягушка с плитки перелетает в заголовок экрана и обратно. Летит одна картинка: та же лягушка в новом месте */
+::view-transition-group(frog) { z-index: 5; animation-duration: .55s; animation-timing-function: var(--spring); }
+::view-transition-old(frog) { display: none; }
+::view-transition-new(frog) { height: 100%; object-fit: contain; animation: none; }
+::view-transition-group(grow) { overflow: hidden; border-radius: 20px; animation-duration: .55s; animation-timing-function: var(--spring); }
+::view-transition-old(grow), ::view-transition-new(grow) { width: 100%; height: auto; animation-duration: .24s; }
+@keyframes enter { from { opacity: 0; transform: translateX(16px); } }
+@keyframes enter-back { from { opacity: 0; transform: translateX(-16px); } }
+
+.title { margin-top: 8px; font: 600 clamp(25px, 8.6vw, 30px)/1.05 var(--display); letter-spacing: -.035em; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; }
+/* Узкий экран и крупный шрифт в системе: место уступает лягушка, а заголовок переносится по слогам,
+   только если не помещается рядом с самой маленькой лягушкой. За край экрана ничего не уезжает */
+.title-row .title { flex: none; max-width: calc(100% - 56px); margin-top: 0; }
+.title { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
+.title-frog { flex: 0 1 84px; min-width: 44px; width: 84px; height: 76px; object-fit: contain; object-position: right center; transform-origin: 50% 92%; animation: sway 6s ease-in-out infinite; }
+.empty-frog { margin-top: 28px; text-align: center; }
+.empty-frog img { width: 88px; height: auto; margin: 0 auto; }
+.empty-frog .note { margin-top: 8px; }
+.eyebrow { margin-top: 8px; font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.note { margin-top: 12px; color: var(--muted); }
+.note--small { font-size: 14px; }
+.kept { margin: 10px 4px 0; font-size: 14px; color: var(--muted); }
+
+/* --- Кнопки */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 24px; border: 0; border-radius: 16px;
+  font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer;
+  color: var(--bg); background: var(--accent);
+  transition: transform .6s var(--spring), opacity .2s;
+}
+/* Нажатие быстрое, а отпускание пружинит обратно */
+.btn:active { transform: scale(.97); transition-duration: .1s; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+/* Запрос ушёл: на кнопке крутится индикатор, нажать второй раз нельзя */
+.btn.is-busy { opacity: 1; pointer-events: none; }
+.btn.is-busy::after { content: ""; flex: none; width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn--wide { width: 100%; }
+.btn--ghost { color: var(--text); background: var(--bg-3); }
+/* На компьютере нажимаемое подсвечивается под мышью */
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover, .balance:hover, .plan:hover, .store:hover, .amount:hover, button.notice:hover, .group__row:hover, .purchases button:hover { background-color: var(--bg-3); }
+  .btn:hover { filter: brightness(1.07); }
+  .bell:hover { background: rgba(241, 244, 239, .12); }
+  .peek__menu button:hover { background: rgba(241, 244, 239, .08); }
+}
+/* Всё, на что можно нажать, отвечает одинаково */
+.balance, .store, .term, .link-btn, .devices button, .plan, .amount, .tile, .bell, button.notice, .gift-peek { transition: transform .6s var(--spring), opacity .2s; }
+.balance:active, .store:active, .term:active, .devices button:active, .plan:active, .amount:active, .tile:active, button.notice:active, .gift-peek:active { transform: scale(.97); transition-duration: .1s; }
+.link-btn:active { opacity: .6; }
+.group__row, .qa summary { transition: background-color .15s; }
+.group__row:active, .qa summary:active { background-color: rgba(241, 244, 239, .05); }
+.btn--method { justify-content: space-between; width: 100%; height: 60px; padding: 0 20px; color: var(--text); background: var(--bg-2); }
+.btn--method b { font-weight: 600; }
+.btn--method span { color: var(--muted); font-weight: 500; }
+/* Как в Apple Pay: индикатор становится галочкой, она рисуется слева направо */
+.btn--method.is-done { justify-content: center; gap: 10px; opacity: 1; }
+.btn--method.is-main.is-done { color: var(--bg); }
+.btn--method.is-done span { display: none; }
+.btn--method.is-done::after {
+  content: ""; flex: none; width: 18px; height: 9px; margin-top: -4px;
+  border: solid currentColor; border-width: 0 0 2.5px 2.5px;
+  transform: rotate(-45deg);
+  animation: check-draw .32s var(--ease) both;
+}
+@keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-4px); } }
+.btn--method.is-main { color: var(--bg); background: var(--accent); }
+.btn--method.is-main span { color: rgba(11, 15, 12, .7); }
+.btn--method.is-busy span { display: none; }
+.link-btn {
+  align-self: center; margin-top: 4px; padding: 12px; border: 0; background: none; cursor: pointer;
+  font-size: 15px; font-weight: 500; color: var(--muted);
+}
+.link-btn--danger { color: var(--danger); }
+.link-btn.is-done, .btn.is-done { color: var(--accent); }
+.stack { display: grid; gap: 10px; margin-top: 18px; }
+.stack--tight { margin-top: 10px; }
+.subtitle { margin-top: 32px; font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
+.text-link { color: var(--accent); text-underline-offset: 3px; }
+
+/* --- Главная */
+
+.hello-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.hello { min-width: 0; font-size: 15px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bell {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--text); background: rgba(241, 244, 239, .07);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--glass-edge);
+}
+.bell:active { transform: scale(.92); transition-duration: .1s; }
+.bell__count {
+  position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  font: 600 11px/18px var(--sans); text-align: center; color: var(--bg); background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+  animation: count-in .6s var(--spring-bouncy);
+}
+.bell.is-ringing svg { transform-origin: 50% 12%; animation: ring-bell .8s ease-in-out; }
+@keyframes count-in { from { transform: scale(0); } }
+@keyframes ring-bell {
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-11deg); }
+  60% { transform: rotate(7deg); }
+  80% { transform: rotate(-4deg); }
+}
+.chip {
+  display: inline-flex; flex: none; align-items: center; gap: 8px;
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  font: 500 13px/1 var(--sans);
+  color: var(--accent); background: rgba(125, 235, 154, .12);
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .24);
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip--warn { color: var(--warn); background: rgba(255, 194, 102, .12); }
+.chip--off { color: var(--muted); background: rgba(241, 244, 239, .06); }
+
+/* Карта подписки, как в Wallet. Цвет зависит от купленного срока */
+.pass {
+  --pass: url("/img/grain.webp") 0 0 / 128px, radial-gradient(120% 100% at 88% -8%, rgba(125, 235, 154, .17), transparent 60%), linear-gradient(155deg, #1b3226, #13241b 58%, #0f1c15);
+  /* Текст на карте. На металле он тёмный и будто выгравирован: снизу у букв светлая кромка */
+  --ink: var(--text); --ink-soft: rgba(241, 244, 239, .74); --ink-edge: none;
+  position: relative; perspective: 1200px; cursor: pointer; color: var(--ink);
+  touch-action: pan-y; /* Вбок карту крутит палец, вниз страница листается как обычно */
+  -webkit-touch-callout: none;
+}
+.pass.is-silver {
+  --pass: url("/img/brushed.webp") 0 0 / 256px 128px, linear-gradient(135deg, #cdd3d8, #bcc3c9 50%, #aeb6bd);
+  --ink: #20262b; --ink-soft: rgba(32, 38, 43, .72); --ink-edge: 0 1px 0 rgba(255, 255, 255, .5);
+  --dark-band: rgba(52, 62, 71, .3); --light-band: rgba(255, 255, 255, .85);
+}
+.pass.is-gold {
+  --pass: url("/img/brushed.webp") 0 0 / 256px 128px, linear-gradient(135deg, #e1c88e, #cfb174 50%, #bd9d5e);
+  --ink: #2e230c; --ink-soft: rgba(46, 35, 12, .74); --ink-edge: 0 1px 0 rgba(255, 246, 220, .55);
+  --dark-band: rgba(110, 76, 20, .34); --light-band: rgba(255, 249, 228, .85);
+}
+.pass.is-off { --pass: url("/img/grain.webp") 0 0 / 128px, linear-gradient(150deg, #1e2320, #121513 72%); }
+.view[data-view="home"] .pass { margin-top: 12px; }
+.pass__inner { position: relative; transform-style: preserve-3d; transition: transform .85s var(--spring); }
+.pass.is-flipped .pass__inner { transform: rotateY(180deg); }
+.pass.is-spinning .pass__inner { transition: none; }
+/* Долгое нажатие: карта приподнимается над размытым экраном */
+.is-shown .view[data-view="home"] .pass.is-lifted[data-in] { transform: scale(1.03); transition: transform .5s var(--spring); }
+/* Готовая подарочная карта выглядывает из-за карты подписки */
+.gift-peek {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  width: calc(100% - 28px); margin: -26px 14px 0; padding: 36px 16px 10px; border: 0; border-radius: 0 0 20px 20px; cursor: pointer;
+  font-size: 13px; font-weight: 500; text-align: left; color: #fff; background: var(--card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.gift-peek em { flex: none; font-style: normal; font-weight: 600; }
+.view[data-view="home"] .pass { z-index: 1; }
+.view[data-view="home"] .pass.is-lifted { z-index: 16; }
+/* Плитка по долгому нажатию приподнимается над размытым экраном, как иконка на iPhone */
+.view[data-view="home"] .tile.is-lifted { z-index: 16; transform: scale(1.05); box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .85); transition: transform .5s var(--spring); }
+.pass__face {
+  position: relative; isolation: isolate; overflow: hidden; padding: 18px; border-radius: 28px;
+  background: var(--pass);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px -30px rgba(0, 0, 0, .9);
+}
+.pass__back > * { position: relative; z-index: 1; }
+/* Переворот в Safari: у отвёрнутой стороны он прячет только фон, а слои над ним (текст, кольцо, лягушка) остаются
+   видны зеркально. Поэтому isolation собирает слои стороны в её плоскость, а оборот стоит на полпикселя ближе
+   к зрителю и закрывает лицо, как у настоящей карты. Проверять переворот нужно и в Safari: в Chrome ошибки нет */
+.pass__back {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  text-align: center; transform: rotateY(180deg) translateZ(.5px);
+}
+.pass__back .note { margin-top: 8px; }
+.pass__qrcode { width: 164px; height: 164px; overflow: hidden; border-radius: 16px; background: var(--text); }
+/* Материалы. Зелёная карта матовая, а тонкие круги на воде покрыты лаком: как защитная сетка на банковских
+   картах, они видны, только когда по ним проходит блик. Серебряная и золотая металлические: металл узнаётся по широким полосам света,
+   которые ходят по поверхности при наклоне, а шлифовка едва заметна */
+.pass__face::before {
+  content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, rgba(190, 255, 215, .1) 25%, rgba(214, 255, 230, .46) 50%, rgba(190, 255, 215, .1) 75%) no-repeat calc(50% + var(--tilt-x, 0) * 45%) 0 / 260% 100%;
+  -webkit-mask: url("/img/ripples.svg?v=2") 50% 50% / cover no-repeat; mask: url("/img/ripples.svg?v=2") 50% 50% / cover no-repeat;
+}
+.pass.is-off .pass__face::before { display: none; }
+.pass.is-silver .pass__face::before, .pass.is-gold .pass__face::before {
+  inset: -50%;
+  background: linear-gradient(112deg, var(--dark-band) 8%, transparent 20%, var(--light-band) 31%, transparent 43%, var(--dark-band) 53%, transparent 63%, var(--light-band) 71%, transparent 83%, var(--dark-band) 94%);
+  -webkit-mask: none; mask: none;
+  transform: translate(calc(var(--tilt-x, 0) * 15%), calc(var(--tilt-y, 0) * 8%));
+}
+/* Фаска по краю: металл толстый, верхняя кромка ловит свет, нижняя уходит в тень */
+.pass.is-silver .pass__face, .pass.is-gold .pass__face {
+  text-shadow: var(--ink-edge);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .8), inset 1px 0 1px rgba(255, 255, 255, .28),
+    inset 0 -1px 1px rgba(40, 30, 10, .4), inset -1px 0 1px rgba(40, 30, 10, .18),
+    0 24px 46px -26px rgba(0, 0, 0, .9);
+}
+.pass.is-silver .pass__face::after, .pass.is-gold .pass__face::after {
+  background: radial-gradient(closest-side at 50% 42%, rgba(255, 255, 255, .16), transparent 64%);
+}
+.pass.is-silver .ring__track, .pass.is-gold .ring__track { stroke: rgba(40, 30, 10, .13); }
+.pass.is-silver .chip, .pass.is-gold .chip, .pass.is-silver .pass__qr, .pass.is-gold .pass__qr {
+  color: var(--ink); background: rgba(40, 30, 10, .1); text-shadow: none;
+  box-shadow: inset 0 1px 1.5px rgba(40, 30, 10, .24), 0 1px 0 rgba(255, 255, 255, .42);
+}
+.pass.is-silver .pass__name, .pass.is-gold .pass__name { filter: none; text-shadow: none; }
+.pass.is-silver .hero__frog, .pass.is-gold .hero__frog { filter: drop-shadow(0 8px 10px rgba(50, 34, 6, .38)); }
+/* Голограмма на золотой карте: наклейка с тонкими линиями, при наклоне по ней бегут цвета радуги */
+@property --holo-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pass__holo { display: none; }
+.pass.is-gold .pass__holo {
+  display: block; position: absolute; z-index: 1; right: 18px; bottom: 56px; width: 38px; height: 25px; border-radius: 5px; pointer-events: none;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .32) 0 1px, transparent 1px 3px),
+    conic-gradient(from calc(var(--holo-turn) + var(--tilt-x, 0) * 170deg) at calc(50% + var(--tilt-x, 0) * 30%) calc(50% + var(--tilt-y, 0) * 40%), #ff9ec4, #ffd27a, #a8ffb0, #8fd3ff, #c8a6ff, #ff9ec4);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .7), 0 1px 2px rgba(60, 38, 0, .4);
+  filter: saturate(.8) brightness(1.04);
+  animation: holo-turn 14s linear infinite;
+}
+@keyframes holo-turn { to { --holo-turn: 360deg; } }
+.pass__qrcode svg, .qr__code svg { display: block; width: 100%; height: 100%; }
+/* Блик: двигается при наклоне телефона (значения задаёт app.js) */
+.pass__face::after, .gcard__face::after {
+  content: ""; position: absolute; z-index: 3; inset: -40%; pointer-events: none;
+  background:
+    radial-gradient(closest-side at 50% 42%, rgba(255, 255, 255, .22), transparent 62%),
+    linear-gradient(115deg, transparent 34%, rgba(125, 235, 154, .08) 44%, rgba(120, 190, 255, .09) 52%, rgba(255, 160, 220, .08) 60%, transparent 70%);
+  transform: translate(calc(var(--tilt-x, 0) * 22%), calc(var(--tilt-y, 0) * 22%));
+  will-change: transform;
+}
+.pass__top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pass__brand { font: 600 15px/1 var(--display); letter-spacing: -.03em; }
+.pass__brand i { font-style: normal; color: var(--accent); }
+.is-silver .pass__brand i, .is-gold .pass__brand i { color: inherit; opacity: .75; }
+.pass__brand small { margin-left: 8px; font: 500 12px/1 var(--sans); letter-spacing: 0; opacity: .75; }
+.pass__body { display: grid; grid-template-columns: auto minmax(112px, 1fr); align-items: center; gap: 6px; min-height: 168px; margin-top: 14px; }
+.pass__body { position: relative; z-index: 1; }
+.pass__body .hero__frog { justify-self: end; }
+.pass__foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.pass__lines { min-width: 0; }
+.pass__note { margin: 0; font-size: 15px; }
+/* Мелкая строка, как на банковской карте: имя и с каких пор человек с нами */
+.pass__owner {
+  margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+}
+/* Имя выдавлено в карте, как на Apple Card: блик по буквам бежит при наклоне телефона */
+.pass__name {
+  font-weight: 600; letter-spacing: .1em; color: transparent;
+  background: linear-gradient(100deg, var(--ink-soft) 30%, var(--ink) 50%, var(--ink-soft) 70%) calc(50% + var(--tilt-x, 0) * 60%) 0 / 240% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35));
+}
+.pass .note, .pass .ring__label span { color: var(--ink-soft); }
+.pass__qr { flex: none; padding: 5px 8px; border-radius: 8px; font: 600 11px/1 var(--display); letter-spacing: .02em; color: rgba(241, 244, 239, .78); background: rgba(255, 255, 255, .08); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .24); }
+
+/* Кольцо срока, как кольца активности: начинается сверху и идёт по часовой стрелке */
+.ring { position: relative; width: clamp(148px, 44vw, 176px); aspect-ratio: 1; }
+.ring svg { display: block; width: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 11; }
+.ring__track { stroke: rgba(241, 244, 239, .09); }
+.ring__value {
+  stroke: var(--accent); stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.2s var(--ease), stroke .3s;
+}
+.ring__value.is-soon { stroke: var(--warn); }
+/* На серебряной и золотой карте кольцо тёмное, как эмаль в гравировке */
+.is-silver .ring__value:not(.is-soon) { stroke: #333c44; }
+.is-gold .ring__value:not(.is-soon) { stroke: #4b3710; }
+.is-silver .ring__value.is-soon, .is-gold .ring__value.is-soon { stroke: #a84a16; }
+.ring__value.is-empty { opacity: 0; }
+.ring__label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ring__label b { font: 600 clamp(48px, 15vw, 60px)/.95 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.ring__label b.is-long { font-size: clamp(38px, 12vw, 46px); }
+/* Цифры меняются по одной, как в iOS: старая уезжает вверх, новая приходит снизу из дымки */
+.roll { position: relative; display: inline-block; --delay: calc(var(--turn, 0) * 60ms); }
+.roll__new, .roll__old { display: inline-block; font-style: normal; }
+.roll__new { animation: roll-in .6s var(--spring) var(--delay) backwards; }
+.roll__old { position: absolute; left: 0; top: 0; animation: roll-out .34s ease-in var(--delay) forwards; }
+@keyframes roll-in { from { opacity: 0; filter: blur(5px); transform: translateY(.55em); } }
+@keyframes roll-out { to { opacity: 0; filter: blur(5px); transform: translateY(-.55em); } }
+.ring__label span { font-size: 14px; color: var(--muted); }
+.headline { font: 600 clamp(26px, 7.6vw, 34px)/1.05 var(--display); letter-spacing: -.035em; }
+.hero__frog { width: 100%; max-width: 170px; max-height: 164px; object-fit: contain; transform-origin: 50% 92%; animation: sway 6s ease-in-out infinite; }
+/* Глубина: при наклоне телефона лягушка и кольцо расходятся, как обои на iPhone */
+.pass__body .hero__frog { translate: calc(var(--tilt-x, 0) * -9px) calc(var(--tilt-y, 0) * -6px); }
+.pass__body .ring { translate: calc(var(--tilt-x, 0) * 3px) calc(var(--tilt-y, 0) * 2px); }
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.tile {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  min-height: 108px; padding: 16px; border: 0; border-radius: 20px; text-align: left; cursor: pointer;
+  background: var(--bg-2);
+}
+.tile b { position: relative; overflow: hidden; white-space: nowrap; font: 600 clamp(14px, 4.4vw, 17px)/1.15 var(--display); letter-spacing: -.02em; }
+.tile span { position: relative; max-width: calc(100% - 46px); font-size: 14px; line-height: 1.3; color: var(--muted); white-space: pre-line; overflow-wrap: break-word; }
+/* Маленькая лягушка выглядывает из угла */
+.tile__frog { position: absolute; right: 6px; bottom: 4px; width: 54px; height: 54px; object-fit: contain; object-position: right bottom; pointer-events: none; }
+/* Места для устройств: занятые светятся */
+.tile__dots { display: flex; gap: 4px; margin-bottom: 5px; }
+.tile__dots u { width: 8px; height: 8px; border-radius: 50%; background: rgba(241, 244, 239, .14); }
+.tile__dots u.is-on { background: var(--accent); }
+.balance {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;
+  width: 100%; margin-top: 10px; padding: 16px; border: 0; border-radius: 20px; text-align: left; cursor: pointer;
+  background: var(--bg-2);
+}
+.balance span { color: var(--muted); }
+.balance small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.2; color: var(--accent); }
+.balance b { font: 600 17px/1 var(--display); font-variant-numeric: tabular-nums; }
+.balance em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--accent); }
+.balance--help { grid-template-columns: 1fr auto; }
+/* Своё приложение на экране подключения (только Android) */
+.own-app { grid-template-columns: 1fr auto; margin-top: 16px; text-decoration: none; }
+.own-app span { color: var(--text); font-weight: 600; }
+.own-app small { font-weight: 400; color: var(--muted); }
+.balance--help span { color: var(--text); }
+
+/* Появление главной после загрузки: по очереди снизу вверх */
+.view[data-view="home"] [data-in] { opacity: 0; transform: translateY(14px); }
+.is-shown .view[data-view="home"] [data-in] { opacity: 1; transform: none; transition: opacity .6s, transform .7s var(--ease); }
+.is-shown .view[data-view="home"] .balance[data-in] { transition: opacity .6s, transform .6s var(--spring); }
+.is-shown .view[data-view="home"] .balance[data-in]:active { transform: scale(.97); transition-duration: .1s; }
+.is-shown [data-in]:nth-child(2) { transition-delay: .06s; }
+.is-shown [data-in]:nth-child(3) { transition-delay: .12s; }
+.is-shown [data-in]:nth-child(4) { transition-delay: .18s; }
+.is-shown [data-in]:nth-child(5) { transition-delay: .24s; }
+/* Только при открытии приложения: карта выезжает с поворотом и встаёт на место, плитки идут
+   по очереди. is-first снимается, иначе анимация повторялась бы при каждом возврате на главную */
+.is-first .view[data-view="home"] .pass[data-in] { transition: none; animation: pass-in 1s var(--ease) .05s backwards; }
+.is-first .view[data-view="home"] .tiles[data-in] { transition: none; }
+.is-first .tile { animation: rise .6s var(--ease) backwards; }
+.is-first .tile:nth-child(1) { animation-delay: .3s; }
+.is-first .tile:nth-child(2) { animation-delay: .37s; }
+.is-first .tile:nth-child(3) { animation-delay: .44s; }
+.is-first .tile:nth-child(4) { animation-delay: .51s; }
+.is-first .view[data-view="home"] .balance[data-in] { transition-delay: .58s; }
+.is-first .view[data-view="home"] .balance--help[data-in] { transition-delay: .64s; }
+@keyframes pass-in { from { opacity: 0; transform: perspective(900px) translateY(84px) rotateX(36deg) rotateZ(-6deg) scale(.88); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+
+/* --- Подключение */
+
+.steps { margin-top: 20px; padding: 0; list-style: none; }
+.steps li { padding: 20px 0; border-top: 1px solid var(--line); }
+.step__head { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: default; }
+.step__body { overflow: hidden; }
+.steps .num { font: 600 13px/1 var(--display); color: var(--accent); }
+.steps h2 { margin-top: 10px; font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
+.steps p { margin-top: 6px; color: var(--muted); }
+/* Готовый шаг: номер становится галочкой, описание сворачивается. Нажатие разворачивает его снова */
+.steps li.is-done .step__head { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.steps li.is-done .num {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; font-size: 0; background: var(--accent); position: relative;
+  animation: check-in .45s var(--ease);
+}
+.steps li.is-done .num::after {
+  content: ""; position: absolute; left: 7px; top: 6px; width: 10px; height: 6px;
+  border: solid var(--bg); border-width: 0 0 2px 2px; transform: rotate(-45deg);
+}
+.steps li.is-done h2 { margin-top: 0; font-size: 17px; color: var(--muted); }
+@keyframes check-in { from { transform: scale(0); } 60% { transform: scale(1.18); } }
+.steps .btn { margin-top: 14px; }
+.steps .link-btn { display: block; margin: 4px auto 0; }
+.store {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 12px 18px; border-radius: 16px; text-decoration: none; color: var(--text);
+  background: var(--bg-2);
+}
+.store b { font-weight: 600; }
+.store span { font-size: 13px; color: var(--muted); text-align: right; }
+.qr { margin-top: 14px; text-align: center; }
+.qr__code { width: min(100%, 260px); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border-radius: 16px; background: var(--text); }
+.warn { margin-top: 10px; font-size: 14px; color: var(--warn); }
+
+/* --- Продление и пополнение */
+
+.plans { display: grid; gap: 10px; margin-top: 18px; }
+.plan {
+  display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 4px 12px;
+  width: 100%; padding: 16px; border: 0; border-radius: 20px; text-align: left; cursor: pointer;
+  background: var(--bg-2);
+}
+/* Образец карты, которая будет за этот срок */
+.plan__card {
+  grid-row: span 2; width: 50px; height: 32px; border-radius: 8px;
+  background: linear-gradient(150deg, #2f6a48, #101712 80%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.plan--silver .plan__card { background: linear-gradient(112deg, #a9b1b8, #f2f4f6 38%, #bcc3c9 58%, #e6e9ec 80%, #aab2b9); }
+.plan--gold .plan__card { background: linear-gradient(112deg, #b4935a, #f7ebc8 38%, #c8a96c 58%, #efdfb4 80%, #b8975c); }
+.plan--gold { box-shadow: inset 0 0 0 1.5px rgba(255, 216, 120, .5); }
+.plan b { font: 600 clamp(15px, 4.6vw, 18px)/1.2 var(--display); letter-spacing: -.02em; }
+.plan strong { font: 600 clamp(15px, 4.6vw, 18px)/1.2 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan span { font-size: 14px; line-height: 1.3; color: var(--muted); white-space: pre-line; }
+.plan em { justify-self: end; font-style: normal; font-size: 13px; font-weight: 600; color: var(--accent); }
+.promo { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+.promo--pass [data-pass-old] { grid-column: 1 / -1; }
+.input {
+  width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 16px; outline: 0;
+  font: 500 16px/1 var(--sans); color: var(--text); background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.input:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.input::placeholder { color: var(--muted); }
+.input--code { font: 600 18px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.input--code::placeholder { font: 500 16px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.amount {
+  height: 64px; border: 0; border-radius: 18px; cursor: pointer;
+  font: 600 20px/1 var(--display); letter-spacing: -.02em; background: var(--bg-2);
+}
+.price { font: 600 34px/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
+/* Выбор числа устройств и расчёт цены на панели оплаты */
+.pick { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 8px 8px 8px 18px; border-radius: 18px; background: var(--bg-2); }
+.pick > span { color: var(--muted); font-weight: 500; }
+.pick__ctrl { display: flex; align-items: center; gap: 12px; }
+.pick__ctrl b { min-width: 2.2ch; font: 600 20px/1 var(--display); text-align: center; font-variant-numeric: tabular-nums; }
+.pick__btn {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px;
+  font: 500 24px/1 var(--sans); color: var(--text); background: var(--bg-3); cursor: pointer;
+  transition: transform .2s var(--spring), opacity .2s;
+}
+.pick__btn:active { transform: scale(.92); }
+.pick__btn:disabled { opacity: .3; cursor: default; }
+.bill { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 14px 2px 16px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.bill dt, .bill dd { margin: 0; }
+.bill dd { color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bill .bill__total { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; color: var(--text); }
+.note--warn { color: var(--warn); }
+
+/* --- Устройства и приглашения */
+
+.devices { margin-top: 16px; padding: 0; list-style: none; overflow: hidden; border-radius: 20px; background: var(--bg-2); }
+.devices:empty { display: none; }
+.devices li, .devices__row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.devices li { margin-left: 16px; padding: 12px 14px 12px 0; }
+.devices li.swipe { display: block; padding: 0; }
+.devices__row { padding: 12px 14px 12px 0; background: var(--bg-2); }
+.devices i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--bg-3); }
+.devices__free i { color: var(--accent); background: rgba(125, 235, 154, .1); }
+.devices .devices__free b { font-weight: 500; color: var(--muted); }
+.devices .devices__free button { color: var(--accent); background: rgba(125, 235, 154, .12); }
+.devices li + li { border-top: 1px solid var(--line); }
+.devices b { display: block; font-weight: 600; }
+.devices small { font-size: 13px; color: var(--muted); }
+.devices li.is-leaving { opacity: .3; pointer-events: none; transition: opacity .2s; }
+.devices b.is-editable { cursor: text; }
+.devices__name { width: 100%; height: 26px; padding: 0 6px; margin: -2px 0 1px -6px; border: 0; border-radius: 8px; outline: 0; font: 600 16px/1 var(--sans); color: var(--text); background: var(--bg-3); }
+.devices__family { display: block; font-size: 13px; color: var(--accent); text-decoration: none; }
+.devices button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--danger); background: rgba(255, 123, 123, .1); }
+.devices .empty { display: block; color: var(--muted); }
+.devices li.devices__empty { display: block; padding: 20px 16px 18px 0; text-align: center; }
+.devices__empty img { width: 150px; height: auto; margin: 0 auto 10px; }
+/* История покупок */
+.purchases { margin-top: 16px; padding: 0; list-style: none; overflow: hidden; border-radius: 20px; background: var(--bg-2); }
+.purchases:empty { display: none; }
+.purchases li { margin-left: 16px; }
+.purchases button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 16px 13px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.purchases li + li { border-top: 1px solid var(--line); }
+.purchases b { display: block; font-weight: 600; line-height: 1.3; }
+.purchases small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); white-space: pre-line; }
+.purchases strong { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.purchases .is-refunded strong { color: var(--muted); text-decoration: line-through; }
+.purchases li.sk { display: block; height: 66px; margin: 0; padding: 0; border-radius: 0; }
+.linkbox {
+  margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--bg-2);
+  font: 500 14px/1.4 var(--sans); word-break: break-all; user-select: all;
+}
+/* Сколько осталось до вывода партнёрских */
+.progress { height: 8px; margin-top: 20px; overflow: hidden; border-radius: 4px; background: var(--bg-2); }
+.progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1s var(--spring); }
+.first-steps { margin-top: 18px; padding: 0; list-style: none; counter-reset: step; }
+.first-steps li { position: relative; padding: 0 0 18px 42px; counter-increment: step; }
+.first-steps li:last-child { padding-bottom: 0; }
+.first-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  font: 600 13px/28px var(--display); text-align: center; color: var(--bg); background: var(--accent);
+}
+.first-steps li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; background: var(--line); }
+.first-steps b { display: block; font-weight: 600; }
+.first-steps span { font-size: 14px; color: var(--muted); }
+/* Реферальный розыгрыш на экране «Пригласить» */
+.raffle { margin-top: 18px; padding: 20px 18px; border-radius: 24px; background: var(--bg-2); box-shadow: var(--glass-edge); }
+.raffle__eyebrow { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: .02em; }
+.raffle__title { margin-top: 6px; font-family: var(--display, inherit); font-size: 24px; line-height: 1.15; }
+.raffle__prizes { display: flex; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+.raffle__prizes li { flex: 1; padding: 10px 8px; border-radius: 14px; background: var(--bg-3); text-align: center; }
+.raffle__prizes b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.raffle__prizes span { font-size: 12px; color: var(--muted); }
+.raffle__mine { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
+.raffle__mine b { font-family: var(--display, inherit); font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.raffle__mine span { color: var(--muted); }
+.raffle__status { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.raffle__status b { color: var(--text); }
+.raffle__status span { white-space: nowrap; }
+.raffle__winners { margin-top: 12px; padding: 0; list-style: none; }
+.raffle__winners li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.raffle__winners li.is-me { color: var(--accent); font-weight: 600; }
+.raffle__rules { margin-top: 14px; font-size: 14px; }
+.raffle__rules summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.raffle__rules ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); }
+.raffle__rules li + li { margin-top: 6px; }
+.facts { margin-top: 20px; overflow: hidden; border-radius: 20px; background: var(--bg-2); }
+.facts div { display: flex; justify-content: space-between; gap: 16px; margin-left: 16px; padding: 14px 16px 14px 0; }
+.facts div + div { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); }
+.facts dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --- Подарочная карта: как банковская, с чипом и пропорциями 85,6 × 54 мм */
+
+.gcards {
+  display: flex; gap: 12px; margin: 16px -20px 0; padding: 4px 20px 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.gcards::-webkit-scrollbar { display: none; }
+.gcards .gcard { flex: 0 0 calc(100% - 28px); scroll-snap-align: center; }
+.gcard { position: relative; width: 100%; aspect-ratio: 1.586; perspective: 1200px; color: #fff; }
+.gcard__inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .85s var(--spring); }
+.gcard.is-flipped .gcard__inner { transform: rotateY(180deg); }
+.gcard.is-spinning .gcard__inner { transition: none; }
+.gcard-stage .gcard { touch-action: pan-y; }
+.gcard.is-used { filter: grayscale(.8); opacity: .65; }
+.gcard__face {
+  position: absolute; inset: 0; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 18px; border-radius: 22px;
+  background: var(--card);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 22px 40px -22px rgba(0, 0, 0, .9);
+}
+.gcard__back { justify-content: flex-start; padding-top: 22px; transform: rotateY(180deg) translateZ(.5px); }
+.gcard__top { position: relative; display: flex; align-items: center; justify-content: space-between; }
+.gcard .pass__brand i { color: inherit; opacity: .7; }
+.gcard__chip {
+  width: 40px; height: 30px; border-radius: 7px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(90, 62, 14, .4) 32% 35%, transparent 35% 65%, rgba(90, 62, 14, .4) 65% 68%, transparent 68%),
+    linear-gradient(0deg, transparent 47%, rgba(90, 62, 14, .4) 47% 53%, transparent 53%),
+    linear-gradient(135deg, #f6e3a1, #c9a24a 55%, #f4dd96);
+}
+.gcard__frog { position: absolute; right: 6px; bottom: 6px; width: auto; height: 74%; max-width: 54%; object-fit: contain; object-position: right bottom; }
+.gcard--friend .gcard__frog { height: 52%; max-width: 44%; }
+.gcard__label { position: relative; font-size: 14px; opacity: .85; }
+/* Защитный слой на подарке: холст поверх срока, стирается пальцем */
+.gcard__foil {
+  position: absolute; z-index: 2; left: 10px; bottom: 10px; width: 58%; height: 46%;
+  border-radius: 12px; touch-action: none; cursor: grab;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+  transition: opacity .4s;
+}
+.gcard__foil.is-gone { opacity: 0; }
+.gcard__term { position: relative; display: block; min-height: 1.15em; margin-top: 2px; font: 600 clamp(19px, 6vw, 23px)/1.15 var(--display); letter-spacing: -.03em; }
+.gcard__stripe { flex: none; height: 38px; margin: 0 -18px; background: rgba(0, 0, 0, .75); }
+/* Пожелание написано от руки, как на открытке */
+.gcard__message { position: relative; margin-top: 12px; font: 600 clamp(20px, 6.2vw, 24px)/1.18 "Caveat", var(--sans); overflow-wrap: anywhere; }
+.gcard--largo { --card: linear-gradient(135deg, #17694a, #0c3324 58%, #1f8f61); }
+.gcard--birthday { --card: linear-gradient(135deg, #ff8a5c, #e8467a 56%, #8e3bd6); }
+.gcard--thanks { --card: linear-gradient(135deg, #5d43cf, #33246f 58%, #7d5df0); }
+.gcard--friend { --card: linear-gradient(135deg, #2a2620, #14120f 56%, #a9843e); }
+
+.dots { display: flex; justify-content: center; gap: 7px; }
+.dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color .2s; }
+.dots span.is-on { background: var(--accent); }
+/* Выбор срока как переключатель iOS: капсула переезжает к выбранному */
+.terms { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 18px; padding: 4px; border-radius: 20px; background: var(--bg-2); }
+.terms:has(.sk) { gap: 8px; padding: 0; background: none; }
+.terms__thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 16px;
+  background: var(--bg-3); box-shadow: var(--glass-edge);
+  transition: transform .6s var(--spring);
+}
+.term { position: relative; display: grid; gap: 4px; padding: 11px 4px; border: 0; border-radius: 16px; cursor: pointer; background: none; }
+.term b { font: 600 14px/1 var(--display); letter-spacing: -.02em; }
+.term span { font-size: 13px; color: var(--muted); }
+.term b { transition: color .2s; }
+.term.is-on b { color: var(--accent); }
+.input--area { display: block; height: auto; margin-top: 12px; padding: 14px 16px; resize: none; line-height: 1.35; }
+.counter { margin: 6px 2px 14px; text-align: right; }
+.gifts { display: grid; gap: 20px; margin-top: 12px; padding: 0; list-style: none; }
+.gifts__actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.gifts__actions .btn { padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.gifts__preview { display: block; margin: 2px auto 0; }
+
+/* Открытие подарка: карта выезжает снизу с поворотом */
+.view--open { justify-content: center; min-height: 80vh; }
+.gcard-stage { margin-top: 22px; }
+.gcard-stage .gcard { animation: card-in 1.2s var(--ease); }
+@keyframes card-in { from { opacity: 0; transform: perspective(900px) translateY(90px) rotateX(38deg) rotateZ(-6deg) scale(.86); } }
+
+/* --- Помощь */
+
+/* Списки как в настройках iPhone: скруглённая группа, линии между строками не доходят до левого края */
+.group { margin-top: 12px; overflow: hidden; border-radius: 20px; background: var(--bg-2); }
+.group > * { margin-left: 16px; }
+.group > * + * { border-top: 1px solid var(--line); }
+/* Цветные значки, как в Настройках iPhone */
+.ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3); }
+.ico--green { background: linear-gradient(180deg, #3ecf7b, #1f9d5c); }
+.ico--blue { background: linear-gradient(180deg, #4aa8ff, #1f78e0); }
+.ico--orange { background: linear-gradient(180deg, #ffa23e, #ee7a12); }
+.ico--gray { background: linear-gradient(180deg, #8d979e, #646d74); }
+.ico--indigo { background: linear-gradient(180deg, #7b76f0, #5249d6); }
+.ico--yellow { color: #5a3d00; background: linear-gradient(180deg, #ffd65e, #f5b625); }
+.group__row {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  width: calc(100% - 16px); padding: 11px 36px 11px 0; border: 0; background: none; cursor: pointer;
+  font-size: 16px; font-weight: 500; text-align: left; color: var(--text); text-decoration: none;
+}
+.group__row::after { content: "›"; position: absolute; top: 50%; right: 16px; font-size: 22px; line-height: 1; color: var(--muted); transform: translateY(-52%); }
+/* Настройки: строки с галочкой и переключатель, как в iPhone */
+/* Подпись над группой, как в Настройках iPhone */
+.group-title { margin: 22px 16px 0; font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.settings__note { margin: 8px 16px 0; }
+/* Устройство давно не появлялось: подпись тёплым цветом, а над списком подсказка, если мест нет */
+.devices__stale { color: var(--warn); }
+.devices__full { margin-top: 14px; }
+.group__row--check::after {
+  content: ""; right: 20px; width: 13px; height: 7px; border: solid var(--accent); border-width: 0 0 2.5px 2.5px;
+  opacity: 0; transform: translateY(-75%) rotate(-45deg); transition: opacity .2s;
+}
+.group__row--check.is-on::after { opacity: 1; }
+.group__row--switch { padding-right: 16px; }
+.group__row--switch::after { display: none; }
+.toggle { position: relative; flex: none; width: 51px; height: 31px; margin-left: auto; border-radius: 16px; background: rgba(120, 120, 128, .32); transition: background-color .25s; }
+.toggle::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .16), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .35s var(--spring);
+}
+[aria-checked="true"] > .toggle { background: var(--accent); }
+[aria-checked="true"] > .toggle::before { transform: translateX(20px); }
+.qa { display: block; }
+/* Поиск по помощи, как в Настройках iPhone */
+.search { display: flex; align-items: center; gap: 8px; height: 42px; margin-top: 14px; padding: 0 12px; border-radius: 12px; color: var(--muted); background: var(--bg-2); }
+.search svg { flex: none; }
+.search__field {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none;
+  font: 500 16px/1 var(--sans); color: var(--text); -webkit-appearance: none; appearance: none;
+}
+.search__field::placeholder { color: var(--muted); }
+.help-answer { padding: 14px 16px 14px 0; }
+.help-answer b { display: block; font-weight: 600; }
+.help-answer p { margin-top: 6px; color: var(--muted); }
+[data-help-found] mark { color: var(--accent); background: none; }
+.help__more { display: block; margin: 8px auto 0; }
+.qa summary { position: relative; padding: 15px 40px 15px 0; font-weight: 500; list-style: none; cursor: pointer; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after {
+  content: "+"; position: absolute; top: 50%; right: 16px;
+  font-size: 22px; line-height: 1; color: var(--muted);
+  transform: translateY(-50%); transition: transform .2s var(--ease);
+}
+.qa[open] summary::after { color: var(--accent); transform: translateY(-50%) rotate(45deg); }
+.qa p { overflow: hidden; padding: 0 16px 16px 0; color: var(--muted); }
+
+/* --- Уведомления */
+
+.notices-day { margin: 22px 2px 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.notices-day:first-child { margin-top: 18px; }
+.notice {
+  position: relative; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 14px; border: 0; border-radius: 18px; text-align: left;
+  background: var(--bg-2);
+  animation: rise .4s var(--ease) backwards;
+}
+button.notice { cursor: pointer; }
+/* Смахивание влево, как в Почте: строка уезжает и открывает кнопку под собой */
+.swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe__body { position: relative; z-index: 1; transition: transform .55s var(--spring); }
+.swipe__body.is-dragging { transition: none; }
+/* Кнопка под строкой видна только во время смахивания, а с клавиатуры до неё тоже можно дойти */
+.swipe:not(.is-open) .swipe__action { opacity: 0; }
+.swipe__action {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 120px; padding: 0 0 0 16px; border: 0; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: #fff; background: #d9534f;
+}
+[data-notices] .swipe {
+  display: grid; grid-template-rows: 1fr; margin-bottom: 8px; border-radius: 18px;
+  transition: grid-template-rows .3s var(--ease), margin .3s var(--ease), opacity .2s;
+}
+[data-notices] .swipe.is-gone { grid-template-rows: 0fr; margin-bottom: 0; opacity: 0; }
+[data-notices] .swipe__body { min-height: 0; }
+.devices .swipe__action { padding: 0 0 0 16px; border-radius: 0; color: #fff; background: #d9534f; }
+.devices .swipe__action:active { transform: none; opacity: .8; }
+/* Пока строка сдвинута, вторая такая же кнопка не нужна */
+.swipe.is-open .devices__row > button { opacity: 0; pointer-events: none; }
+.notice img { width: 44px; height: 44px; object-fit: contain; }
+.notice b { display: block; font-weight: 600; line-height: 1.25; }
+.notice span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+.notice time { align-self: start; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.notice.is-new { box-shadow: inset 0 0 0 1.5px rgba(125, 235, 154, .5); }
+.notice.is-new::before { content: ""; position: absolute; top: 12px; left: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg-2); }
+
+/* --- Загрузка */
+
+.sk {
+  display: block; border-radius: 12px;
+  background: linear-gradient(90deg, rgba(241, 244, 239, .05) 25%, rgba(241, 244, 239, .1) 50%, rgba(241, 244, 239, .05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.sk--line { width: 110px; height: 14px; }
+.sk--chip { width: 92px; height: 30px; border-radius: 999px; }
+.sk--bell { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.sk--pass { height: calc(134px + clamp(148px, 44vw, 176px)); margin-top: 0; border-radius: 28px; }
+.sk--balance { height: 58px; margin-top: 10px; border-radius: 20px; }
+.sk--tile { height: 108px; border-radius: 20px; }
+.sk--plan { height: 86px; border-radius: 20px; }
+.sk--amount { height: 64px; border-radius: 18px; }
+.sk--term { height: 62px; border-radius: 16px; }
+.sk--card { flex: 0 0 calc(100% - 28px); aspect-ratio: 1.586; border-radius: 22px; }
+.sk--link { height: 20px; }
+.sk--notice { height: 68px; margin-bottom: 8px; border-radius: 18px; }
+.sk--notice:first-child { margin-top: 18px; }
+.devices li.sk--row { display: block; height: 66px; margin: 0; padding: 0; border-radius: 0; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* --- Сообщения: ошибка и «откройте в Telegram» */
+
+.view--message { align-items: center; justify-content: center; gap: 12px; min-height: 80vh; text-align: center; }
+.view--message h1 { font: 600 28px/1.1 var(--display); letter-spacing: -.03em; }
+.view--message p { max-width: 22em; color: var(--muted); }
+.message-frog { width: 180px; max-height: 200px; object-fit: contain; margin-bottom: 12px; transform-origin: 50% 92%; animation: sway 6s ease-in-out infinite; }
+.view--message .btn { margin-top: 12px; }
+.happ-stores { width: 100%; margin-top: 4px; }
+
+/* Короткое сообщение внизу экрана */
+.sheet { position: fixed; inset: 0; z-index: 20; }
+.sheet__backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); opacity: 0; transition: opacity .3s; }
+.sheet__panel {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-width: 480px; max-height: 88vh; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 20px calc(24px + var(--tg-safe-area-inset-bottom, 0px));
+  border-radius: 28px 28px 0 0;
+  background: rgba(29, 37, 31, .78);
+  -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+  /* Снизу запас: пружина чуть приподнимает панель, и зазора не видно */
+  box-shadow: var(--glass-edge), 0 80px 0 0 rgb(29, 37, 31);
+  transform: translateY(100%);
+  transition: transform .6s var(--spring);
+}
+.sheet__panel.is-dragging { transition: none; }
+.sheet.is-instant .sheet__panel, .sheet.is-instant .sheet__backdrop { transition: none; }
+.sheet.is-instant .preview { animation: none; }
+.sheet.is-open .sheet__backdrop { opacity: 1; }
+.sheet.is-open .sheet__panel { transform: translateY(0); }
+.sheet__grabber { display: block; width: 38px; height: 5px; margin: 0 auto 18px; border-radius: 3px; background: rgba(241, 244, 239, .22); }
+.sheet__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.sheet__title { font: 600 24px/1.1 var(--display); letter-spacing: -.03em; }
+.preview { margin-bottom: 18px; cursor: default; }
+.preview .pass__face { min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 22px; }
+.preview .pass__face > div { position: relative; z-index: 1; }
+.preview__until { margin-top: 26px; font: 600 clamp(14px, 4.3vw, 17px)/1.15 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+.sheet.is-open .preview { animation: preview-in .8s var(--ease) .08s backwards; }
+@keyframes preview-in { from { opacity: 0; transform: perspective(900px) translateY(46px) rotateX(30deg) scale(.92); } }
+.sheet .btn--method { background: var(--bg-2); }
+.sheet .btn--method.is-main { background: var(--accent); }
+
+/* Чек: бумажная полоска с зубчатым краем и штампом */
+.sheet--receipt { z-index: 21; display: grid; place-items: center; padding: 24px; }
+.receipt {
+  --tooth: 14px;
+  position: relative; width: min(100%, 340px); padding: 24px 22px 40px;
+  color: #171c18; background: #f4f2ea;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
+  mask: conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
+  transform: translateY(110vh) rotate(-3deg);
+  transition: transform .7s var(--spring);
+}
+.sheet--receipt.is-open .receipt { transform: none; }
+.receipt__brand { font: 600 15px/1 var(--display); letter-spacing: -.03em; }
+.receipt__brand i { font-style: normal; color: #1f8f61; }
+.receipt__number { margin-top: 16px; font-size: 13px; color: #5d665f; font-variant-numeric: tabular-nums; }
+.receipt__title { margin: 4px 0 14px; font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
+.receipt__lines div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px dashed rgba(23, 28, 24, .25); font-size: 15px; }
+.receipt__lines dt { color: #5d665f; }
+.receipt__lines dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.receipt__stamp {
+  position: absolute; right: 16px; top: 18px; padding: 5px 9px; border: 2px solid #1f8f61; border-radius: 8px;
+  font: 600 11px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: #1f8f61;
+  transform: rotate(8deg); opacity: .9;
+}
+.receipt__stamp.is-refunded { color: #b4532a; border-color: #b4532a; }
+.sheet--receipt.is-open .receipt__stamp { animation: stamp-in .4s var(--spring-bouncy) .35s backwards; }
+@keyframes stamp-in { from { opacity: 0; transform: rotate(8deg) scale(1.9); } }
+
+/* Большой момент: весь экран заливается цветом, лягушка прыгает */
+.moment {
+  position: fixed; inset: 0; z-index: 25; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding:
+    calc(24px + var(--tg-content-safe-area-inset-top, 0px)) 24px
+    calc(28px + var(--tg-content-safe-area-inset-bottom, 0px) + var(--tg-safe-area-inset-bottom, 0px));
+  text-align: center;
+  background: var(--bg);
+}
+.moment__flood {
+  position: absolute; inset: 0;
+  background: radial-gradient(90% 60% at 50% 34%, rgba(125, 235, 154, .34), transparent 70%), linear-gradient(170deg, #17402c, #0b0f0c 74%);
+  clip-path: circle(0% at 50% 34%);
+}
+.moment.is-on .moment__flood { animation: flood 1.1s var(--ease) forwards; }
+@keyframes flood { to { clip-path: circle(120% at 50% 34%); } }
+.moment__confetti { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.moment__frog { position: relative; width: min(64vw, 240px); max-height: 34vh; object-fit: contain; }
+.moment:has(.moment__card:not([hidden])) .moment__frog { max-height: 24vh; }
+/* Карта меняется: прежняя стирается слева направо, по ней идёт полоса света */
+.moment__card { position: relative; width: 100%; max-width: 320px; margin-top: 12px; overflow: hidden; border-radius: 22px; text-align: left; animation: preview-in .8s var(--ease) backwards; }
+.moment__card .preview { margin: 0; }
+.moment__old { position: absolute; inset: 0; transition: clip-path .9s var(--ease); }
+.moment__old .pass__face { height: 100%; }
+.moment__card.is-changed .moment__old { clip-path: inset(0 0 0 100%); }
+.moment__card::after {
+  content: ""; position: absolute; z-index: 4; inset: 0 auto 0 0; width: 30%; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent);
+}
+.moment__card.is-changed::after { animation: card-band .9s var(--ease); }
+@keyframes card-band { from { opacity: 1; transform: translateX(-100%); } to { opacity: 1; transform: translateX(340%); } }
+.moment.is-on .moment__frog { animation: moment-jump 1s var(--spring); }
+@keyframes moment-jump {
+  0% { opacity: 0; transform: translateY(46px) scale(.72); }
+  45% { opacity: 1; transform: translateY(-30px) scale(1.06); }
+  72% { transform: translateY(6px) scale(1.02, .96); }
+  100% { transform: none; }
+}
+.moment.is-waking .moment__frog { animation: moment-breathe 1.1s ease-in-out; }
+@keyframes moment-breathe { 50% { transform: scale(1.04, .97); } }
+.moment__ring { position: relative; width: 132px; margin-top: 10px; }
+.moment__ring .ring__label b { font-size: 40px; }
+.moment__ring .ring__label b.is-long { font-size: 32px; }
+.moment__ring .ring__label span { font-size: 12px; }
+.moment__title { position: relative; margin-top: 18px; font: 600 28px/1.1 var(--display); letter-spacing: -.03em; }
+.moment__note { position: relative; max-width: 24em; margin-top: 10px; color: rgba(241, 244, 239, .78); }
+.moment__actions { position: relative; width: 100%; max-width: 420px; margin-top: 26px; }
+.moment__title, .moment__note, .moment__actions { opacity: 0; }
+.moment.is-on .moment__title, .moment.is-on .moment__note, .moment.is-on .moment__actions { animation: moment-text .6s var(--ease) .35s forwards; }
+@keyframes moment-text { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Уведомление сверху: тёмная капсула раскрывается и сжимается, как Dynamic Island */
+.toast {
+  position: fixed; left: 50%; z-index: 30;
+  top: calc(8px + var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 999px;
+  font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--text); background: rgba(8, 11, 9, .72);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 16px 40px -12px rgba(0, 0, 0, .9);
+  transform: translateX(-50%);
+  animation: island-in .6s var(--spring-bouncy);
+}
+.toast::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.toast.is-leaving { animation: island-out .26s ease-in forwards; }
+.toast.is-action { cursor: pointer; }
+.toast.is-warn::before { background: var(--warn); }
+/* Идёт ожидание: вместо точки индикатор */
+.toast.is-live::before { width: 12px; height: 12px; border: 2px solid var(--accent); border-right-color: transparent; background: none; animation: spin .8s linear infinite; }
+
+/* Узкая стеклянная полоска сверху: сюда уезжает большой заголовок */
+.navbar {
+  position: fixed; z-index: 10; inset: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  height: 44px; margin-top: var(--tg-content-safe-area-inset-top, 0px); padding: 0 56px;
+  font: 600 15px/1 var(--sans); color: var(--text);
+  background: rgba(11, 15, 12, .66);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 -.5px 0 rgba(255, 255, 255, .12);
+  opacity: 0; transform: translateY(-8px); pointer-events: none;
+  transition: opacity .22s, transform .4s var(--spring);
+}
+.navbar.is-on { opacity: 1; transform: none; }
+
+/* Кольцо «потянуть, чтобы обновить» */
+.pull {
+  --pull: 0;
+  position: fixed; z-index: 12; left: 50%; top: calc(12px + var(--tg-content-safe-area-inset-top, 0px));
+  width: 30px; height: 30px; margin-left: -15px; opacity: 0; pointer-events: none;
+  transform: scale(calc(.6 + var(--pull) * .4));
+}
+.pull.is-on { opacity: 1; }
+.pull svg { display: block; transform: rotate(-90deg); }
+.pull circle { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--pull) * 86); }
+.pull.is-loading svg { animation: spin .8s linear infinite; }
+
+/* Подтверждение и сообщение: стеклянный лист снизу, как в iOS. Отмена отдельной кнопкой и жирная */
+.sheet--ask { z-index: 22; }
+.ask {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px;
+  max-width: 480px; margin: 0 auto; padding: 0 10px calc(10px + var(--tg-safe-area-inset-bottom, 0px));
+  transform: translateY(115%); transition: transform .5s var(--spring);
+}
+.sheet.is-open .ask { transform: none; }
+.ask__box, .ask__cancel {
+  overflow: hidden; border-radius: 16px; background: rgba(40, 48, 42, .84);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--glass-edge);
+}
+.ask__text { padding: 16px 18px; font-size: 14px; line-height: 1.38; text-align: center; color: var(--muted); white-space: pre-line; }
+.ask__action {
+  display: block; width: 100%; min-height: 56px; padding: 0 16px; border: 0; background: none; cursor: pointer;
+  font: 500 18px/1.2 var(--sans); color: var(--accent);
+}
+.ask__box .ask__action { border-top: .5px solid var(--line); }
+.ask__action.is-danger { color: var(--danger); }
+.ask__cancel { font-weight: 600; color: var(--text); }
+.ask__action:active { background: rgba(241, 244, 239, .08); }
+.no-glass .ask__box, .no-glass .ask__cancel { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-3); }
+
+/* Подписка улетает на телевизор: значок телевизора сверху, в него улетает маленькая карта */
+.tv-fly {
+  position: fixed; z-index: 30; top: calc(var(--tg-content-safe-area-inset-top, 0px) + 16vh); left: 50%;
+  display: grid; place-items: center; width: 84px; height: 84px; border-radius: 26px; color: var(--text); pointer-events: none;
+  background: rgba(40, 48, 42, .86); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 24px 44px -16px rgba(0, 0, 0, .85); transform: translateX(-50%);
+  transition: color .3s;
+}
+.tv-fly.is-done { color: var(--accent); }
+.tv-fly__check {
+  position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg); transform: scale(0); transition: transform .45s var(--spring-bouncy);
+}
+.tv-fly__check::after {
+  content: ""; position: absolute; left: 8px; top: 8px; width: 10px; height: 5px;
+  border: solid var(--bg); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
+}
+.tv-fly.is-done .tv-fly__check { transform: scale(1); }
+.tv-fly__card {
+  position: fixed; z-index: 31; width: 120px; height: 76px; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(155deg, #2a4a37, #13241b 58%, #0f1c15);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28), 0 14px 30px -10px rgba(0, 0, 0, .8);
+}
+.tv-fly__card.is-silver { background: linear-gradient(112deg, #a0a8af, #f6f8f9 35%, #adb5bb 60%, #f1f3f5 80%, #a3abb2); }
+.tv-fly__card.is-gold { background: linear-gradient(112deg, #ab8c50, #faf0d2 35%, #ba9c5e 60%, #f6eac6 80%, #ad8e52); }
+.no-glass .tv-fly { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-3); }
+
+/* Меню долгого нажатия: экран размывается, меню стеклянное */
+/* Без своего слоя: карта (z-index 16) встаёт между размытием и меню */
+.peek { display: contents; }
+.peek__backdrop {
+  position: fixed; z-index: 15; inset: 0; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .25s;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.peek__menu {
+  position: fixed; z-index: 17; left: 50%; width: min(250px, calc(100% - 40px)); overflow: hidden; border-radius: 18px;
+  background: rgba(40, 48, 42, .82);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 24px 50px -16px rgba(0, 0, 0, .8);
+  opacity: 0; transform: translateX(-50%) scale(.82); transform-origin: 50% 0;
+  transition: transform .5s var(--spring-bouncy), opacity .18s;
+  /* Длинные названия устройств: меню не выше экрана без полос Telegram, остальное прокручивается */
+  max-height: calc(100vh - 32px - var(--tg-content-safe-area-inset-top, 0px) - var(--tg-safe-area-inset-top, 0px) - var(--tg-safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.peek.is-open .peek__backdrop { opacity: 1; }
+.peek.is-open .peek__menu { opacity: 1; transform: translateX(-50%); }
+.peek__menu button { display: block; width: 100%; padding: 14px 16px; border: 0; background: none; cursor: pointer; font-size: 16px; text-align: left; color: var(--text); }
+.peek__menu button + button { border-top: .5px solid var(--line); }
+.peek__menu button:active { background: rgba(241, 244, 239, .08); }
+.peek__menu button.is-danger { color: var(--danger); }
+
+/* Главная: карта при прокрутке уходит в стеклянную капсулу сверху — «27 дней», как мини-плеер */
+.navbar.is-capsule {
+  left: 50%; right: auto; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; cursor: pointer;
+  margin-top: calc(var(--tg-content-safe-area-inset-top, 0px) + 8px);
+  box-shadow: var(--glass-edge), 0 12px 30px -12px rgba(0, 0, 0, .8);
+  transform: translate(-50%, -10px) scale(.86);
+}
+.navbar.is-capsule.is-on { transform: translate(-50%, 0); pointer-events: auto; }
+.navbar__card { flex: none; width: 30px; height: 19px; border-radius: 5px; background: linear-gradient(155deg, #2a4a37, #13241b 58%, #0f1c15); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28); }
+.navbar__card.is-silver { background: linear-gradient(112deg, #a0a8af, #f6f8f9 35%, #adb5bb 60%, #f1f3f5 80%, #a3abb2); }
+.navbar__card.is-gold { background: linear-gradient(112deg, #ab8c50, #faf0d2 35%, #ba9c5e 60%, #f6eac6 80%, #ad8e52); }
+.navbar__card.is-off { background: #2a302c; }
+.navbar b { font: 600 14px/1 var(--display); letter-spacing: -.02em; }
+
+/* Свечение по краям экрана, как у Siri: пока приложение ждёт */
+@property --glow-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.glow { position: fixed; z-index: 24; inset: 0; pointer-events: none; filter: blur(10px); }
+.glow::before {
+  content: ""; position: absolute; inset: 0; padding: 8px;
+  background: conic-gradient(from var(--glow-turn), #7deb9a, #78beff, #ffa0dc, #ffc266, #7deb9a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: glow-turn 5s linear infinite;
+}
+@keyframes glow-turn { to { --glow-turn: 360deg; } }
+
+/* «Не работает?»: строки загораются по очереди, внизу один совет */
+.checks { margin-top: 18px; padding: 0; list-style: none; overflow: hidden; border-radius: 20px; background: var(--bg-2); }
+.checks li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 12px; margin-left: 16px; padding: 13px 16px 13px 0; animation: rise .45s var(--ease) backwards; }
+.checks li + li { border-top: 1px solid var(--line); }
+.checks i { position: relative; width: 26px; height: 26px; border: 2.5px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+.checks .is-ok i, .checks .is-warn i { border: 0; background: var(--accent); animation: check-in .45s var(--spring-bouncy); }
+.checks .is-warn i { background: var(--warn); }
+.checks .is-ok i::after { content: ""; position: absolute; left: 7px; top: 8px; width: 11px; height: 6px; border: solid var(--bg); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.checks .is-warn i::after { content: "!"; position: absolute; inset: 0; font: 600 16px/26px var(--sans); text-align: center; color: var(--bg); }
+.checks b { display: block; font-weight: 600; line-height: 1.25; }
+.checks span { font-size: 14px; color: var(--muted); }
+.advice { margin-top: 12px; padding: 16px; border-radius: 20px; background: var(--bg-2); animation: rise .5s var(--spring); }
+.advice b { display: block; font: 600 17px/1.25 var(--display); letter-spacing: -.02em; }
+.advice p { margin-top: 6px; color: var(--muted); }
+.advice .btn { margin-top: 14px; }
+
+/* Смахивание от левого края: текущий экран едет за пальцем, предыдущий лежит под ним */
+.is-peeling .app { background: var(--bg); box-shadow: -18px 0 40px rgba(0, 0, 0, .45); min-height: 100vh; }
+.is-peeling .navbar { opacity: 0; }
+.under { --peel: 0; position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+.under > .app { transform: translateX(calc((var(--peel) - 1) * 28%)); }
+.under::after { content: ""; position: absolute; inset: 0; background: #000; opacity: calc((1 - var(--peel)) * .45); }
+.under.is-settling > .app, .under.is-settling::after { transition: transform .3s var(--nav), opacity .3s var(--nav); }
+
+/* Слабые телефоны и браузеры без размытия: вместо стекла обычный фон */
+.no-glass .bell, .no-glass .navbar, .no-glass .toast, .no-glass .sheet__panel, .no-glass .peek__menu, .no-glass .peek__backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.no-glass .glow { filter: none; }
+.no-glass .glow::before { padding: 3px; }
+.no-glass .toast { background: #000; }
+.no-glass .sheet__panel { background: rgb(29, 37, 31); }
+.no-glass .navbar { background: var(--bg); }
+.no-glass .peek__backdrop { background: rgba(0, 0, 0, .7); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast { background: #000; }
+  .sheet__panel { background: rgb(29, 37, 31); }
+  .navbar { background: var(--bg); }
+  .peek__backdrop { background: rgba(0, 0, 0, .7); }
+}
+@keyframes island-in { from { opacity: 0; clip-path: inset(0 32% round 999px); transform: translateX(-50%) scale(.86); } }
+@keyframes island-out { to { opacity: 0; clip-path: inset(0 32% round 999px); transform: translateX(-50%) scale(.86); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .view[data-view="home"] [data-in] { opacity: 1; transform: none; }
+  .roll__old { display: none; }
+  .sheet--receipt .receipt { transform: none; }
+  .moment__title, .moment__note, .moment__actions { opacity: 1; }
+  .moment.is-on .moment__flood { clip-path: none; }
+}
+
+/* --- Приложение в браузере (shell.js): личный кабинет на сайте и демо. Полоса сверху и большие
+   кнопки снизу вместо тех, что рисует Telegram. Классы demo-* остались с тех пор, когда было только демо */
+.demo-bar {
+  position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 10px;
+  background: rgba(11, 15, 12, .86); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 -.5px 0 var(--line);
+}
+.demo-bar [hidden] { display: none; }
+.demo-bar__back, .demo-bar__more {
+  min-width: 44px; height: 38px; padding: 0 10px; border: 0; border-radius: 12px; background: none; cursor: pointer;
+  font: 500 17px/1 var(--sans); color: var(--accent);
+}
+.demo-bar__label { flex: 1; min-width: 0; padding-left: 6px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.demo-bar__side { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.demo-bar__bot { padding: 9px 13px; border-radius: 999px; font: 600 14px/1 var(--sans); color: var(--bg); background: var(--accent); text-decoration: none; }
+.demo-buttons {
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; max-width: 480px; margin: 0 auto;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(11, 15, 12, 0), var(--bg) 35%);
+}
+.demo-buttons:not(:has(.demo-button:not([hidden]))) { display: none; }
+.demo-button {
+  flex: 1; height: 50px; border: 0; border-radius: 14px; cursor: pointer;
+  font: 600 16px/1 var(--sans); color: var(--bg); background: var(--accent); transition: transform .4s var(--spring), opacity .2s;
+}
+.demo-button[hidden] { display: none; }
+.demo-button:active { transform: scale(.97); }
+.demo-button.is-busy, .demo-button:disabled { opacity: .55; }
+.demo-note {
+  position: fixed; z-index: 41; top: 62px; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 12px 16px; border-radius: 16px;
+  font-size: 14px; line-height: 1.38; color: var(--text); background: rgba(40, 48, 42, .94);
+  box-shadow: var(--glass-edge), 0 18px 40px -16px rgba(0, 0, 0, .8); animation: rise .4s var(--spring);
+}
+
+/* --- Узкий экран и крупный системный шрифт (320 px, увеличенный текст) */
+/* Длинный заголовок уведомления без пробелов переносится, время не уезжает за экран */
+.notice > div { min-width: 0; }
+.notice b { overflow-wrap: anywhere; }
+/* Строка баланса: сумма целиком, «Пополнить» уступает место, если не помещается */
+.balance { grid-template-columns: minmax(0, 1fr) auto auto; }
+.balance b { white-space: nowrap; }
+@media (max-width: 359px) { .balance em { display: none; } }
+/* Значок состояния на карте не обрезается: уступает название */
+.pass__brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pass__top .chip { flex-shrink: 0; white-space: nowrap; }
+/* Подпись на плитке: слово целиком на следующей строке, а не «готов|а» */
+.tile span { overflow-wrap: normal; font-size: clamp(12px, 3.7vw, 14px); }
+
+/* --- Вход в личный кабинет на сайте */
+.login .btn { min-width: 240px; }
+.login__way { display: flex; flex-direction: column; align-items: center; }
+.login__form { display: grid; gap: 10px; width: min(100%, 340px); margin-top: 12px; }
+.login__form .note { margin: 0; }
+.login__form .link-btn { justify-self: center; }
+.login__code { text-align: center; font-size: 24px; letter-spacing: .3em; }
+.login__qr { margin-top: 18px; }
+.login__qr .qr__code { width: 200px; }
+.login__qr .note { margin-top: 10px; }
+.login__wait { margin-top: 6px; }
+.settings__logout { display: block; margin: 28px auto 0; }
+.settings__logout[hidden] { display: none; }

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LargoVPN — VPN в Telegram</title>
+  <meta name="description" content="LargoVPN: подписка оформляется в Telegram за минуту. Без почты, телефона и автосписаний. Первые три дня — бесплатно.">
+  <meta name="theme-color" content="#0b0f0c">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://largovpn.info/">
+  <meta property="og:url" content="https://largovpn.info/">
+  <meta property="og:title" content="LargoVPN">
+  <meta property="og:description" content="VPN в Telegram. Первые три дня — бесплатно.">
+  <meta property="og:image" content="https://largovpn.info/img/og.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" as="image" href="img/app-home.webp?v=8" type="image/webp">
+  <link rel="preload" as="font" href="fonts/unbounded-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/onest-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <!-- Новогоднее оформление: действует только с html.ny, его ставит holiday.js по дате -->
+  <link rel="stylesheet" href="holiday.css">
+  <script src="holiday.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<!--
+  Тексты — черновики. Владелец заменяет их на свои прямо в этом файле.
+  Ссылки на бота несут метку ?start=site: так бот сможет посчитать, сколько людей пришло с сайта.
+-->
+
+<!-- Загрузка: счётчик до 100%, потом экран загрузки сжимается в экран телефона на первом экране -->
+<div class="preloader" data-preloader aria-hidden="true">
+  <p class="preloader__word"><span>L</span><span>a</span><span>r</span><span>g</span><span>o</span></p>
+  <p class="preloader__count"><b data-count>0</b><span>%</span></p>
+  <span class="preloader__bar"><i data-bar></i></span>
+</div>
+
+<a class="skip" href="#main">К&nbsp;содержанию</a>
+
+<header class="top" data-top>
+  <a class="logo" href="#top" aria-label="LargoVPN — в начало">Largo<span>VPN</span></a>
+  <nav class="top__nav" id="top-menu" aria-label="Разделы">
+    <a href="#why">Почему мы</a>
+    <a href="#steps">Подключение</a>
+    <a href="#prices">Цены</a>
+    <a href="#gift">Подарок</a>
+    <a href="#faq">Вопросы</a>
+    <!-- Личный кабинет: подписка, оплата и устройства без Telegram-бота (web/, my.largovpn.info) -->
+    <a class="top__cabinet" href="https://my.largovpn.info/">Личный кабинет</a>
+  </nav>
+  <!-- На телефоне: капсула разворачивается в меню разделов -->
+  <button class="top__menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="top-menu" data-menu><i></i><i></i></button>
+  <a class="btn btn--small" href="https://t.me/largovpnsbot?start=site">Открыть бота</a>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <div class="hero__text">
+      <!-- Заголовок — сам логотип: голова Ларго и название -->
+      <h1 class="hero__brand">
+        <img class="hero__mark" src="img/frog-head.webp" alt="" width="320" height="320" fetchpriority="high">
+        <span class="line"><span>Largo<i>VPN</i></span></span>
+      </h1>
+      <p class="lead" data-hero-in>Подключение за&nbsp;минуту прямо в&nbsp;Telegram. Без&nbsp;анкет и&nbsp;без автосписаний. Первые три дня&nbsp;— бесплатно.</p>
+      <div class="hero__cta" data-hero-in>
+        <a class="btn" href="https://t.me/largovpnsbot?start=site">Попробовать бесплатно</a>
+        <a class="link" href="#steps">Как подключить</a>
+        <!-- Настоящее приложение на примере данных: можно всё потрогать без Telegram -->
+        <a class="link" href="https://app.largovpn.info/?demo" target="_blank" rel="noopener">Посмотреть приложение</a>
+      </div>
+      <!-- На компьютере: навёл телефон, и бот открылся -->
+      <a class="hero__qr" href="https://t.me/largovpnsbot?start=site" data-hero-in>
+        <img src="img/qr-bot.png?v=1" alt="QR-код: открыть бота в Telegram" width="440" height="440" loading="lazy">
+        <span>Наведите камеру телефона:<br>бот откроется сразу</span>
+      </a>
+    </div>
+    <!-- Телефон с настоящими экранами приложения (рамка нарисована стилями) -->
+    <div class="hero__device" data-hero-device>
+      <div class="device" data-device>
+      <div class="device__tilt">
+      <div class="phone">
+        <div class="phone__screen" data-phone-screen>
+          <span class="phone__status" aria-hidden="true"><b>9:41</b><i></i></span>
+          <img class="is-active" src="img/app-home.webp?v=8" alt="Главный экран приложения LargoVPN: золотая карта подписки" width="600" height="1298" fetchpriority="high">
+          <img src="img/app-pay.webp?v=5" alt="Выбор срока подписки с ценой в день" width="600" height="1298" loading="lazy">
+          <img src="img/app-notices.webp?v=1" alt="Лента уведомлений: оплаты, подарки и напоминания" width="600" height="1298" loading="lazy">
+          <img src="img/app-connect.webp?v=3" alt="Подключение: Happ и добавление подписки одной кнопкой" width="600" height="1298" loading="lazy">
+          <span class="phone__island" aria-hidden="true"></span>
+        </div>
+      </div>
+      </div>
+      <img class="hero__frog" src="img/frog-play-still.webp" data-animated="img/frog-play.webp" alt="Лягушка Ларго играет на лютне" width="305" height="334">
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <p class="eyebrow" data-reveal>Почему Largo</p>
+    <h2 data-lines>Никаких сюрпризов</h2>
+    <ul class="bento">
+      <li class="bento__big" data-reveal>
+        <div><h3>Без автосписаний</h3><p>Подписка не&nbsp;продлится сама. Напомним за&nbsp;3&nbsp;дня и&nbsp;за&nbsp;день, а&nbsp;решать вам.</p></div>
+        <img src="img/frog-pipe.webp" alt="Лягушка Ларго спокойно сидит на кувшинке" width="860" height="624" loading="lazy" data-drift>
+      </li>
+      <li class="d1" data-reveal><b><span data-count-to="3">3</span>&nbsp;дня</b><span>бесплатно и&nbsp;без карты</span></li>
+      <li class="d2" data-reveal><b><span data-count-to="3">3</span></b><span>устройства в&nbsp;одной подписке</span></li>
+      <li class="bento__wide d1" data-reveal><h3>Без&nbsp;анкет</h3><p>Нужен только Telegram: ни&nbsp;почты, ни&nbsp;телефона, ни&nbsp;паролей. Что вы&nbsp;открываете, мы&nbsp;не&nbsp;записываем.</p></li>
+      <li class="bento__wide" data-reveal><h3>Без&nbsp;лимита трафика</h3><p>Смотрите и&nbsp;скачивайте сколько нужно&nbsp;— счётчика нет.</p></li>
+      <li class="bento__wide d1" data-reveal><b><span data-count-to="1">1</span> минута</b><span>от&nbsp;оплаты до&nbsp;подключения</span></li>
+    </ul>
+  </section>
+
+  <section class="steps" id="steps">
+    <p class="eyebrow" data-reveal>Подключение</p>
+    <h2 data-lines>Три шага, одна минута</h2>
+    <!-- Устройство выбирается само: шаги и ссылки ниже подстраиваются под него (site/app.js) -->
+    <div class="steps__device" data-reveal>
+      <div class="tabs" role="tablist" aria-label="Устройство">
+        <button class="tab" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="true" data-os="ios">iPhone</button>
+        <button class="tab" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false" tabindex="-1" data-os="android">Android</button>
+        <button class="tab" role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="false" tabindex="-1" data-os="windows">Windows</button>
+        <button class="tab" role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1" data-os="mac">Mac</button>
+        <button class="tab" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1" data-os="linux">Linux</button>
+        <button class="tab" role="tab" id="tab-tv" aria-controls="panel-tv" aria-selected="false" tabindex="-1" data-os="tv">ТВ</button>
+        </div>
+        <p class="happ__detected" data-detected hidden>Выбрали ваше устройство</p>
+    </div>
+    <ol class="steps__list">
+      <li data-reveal><img class="steps__frog" src="img/frog-sleep.webp" alt="" width="860" height="613" loading="lazy" data-drift><span class="num">01</span><h3 data-step-title>Откройте бота</h3><p data-step-text>Нажмите «Попробовать бесплатно»&nbsp;— пробный период включится сразу.</p></li>
+      <li data-reveal class="d1"><img class="steps__frog" src="img/frog-wave.webp" alt="" width="674" height="861" loading="lazy" data-drift><span class="num">02</span><h3 data-step-title>Установите Happ или&nbsp;Incy</h3><p data-step-text>Бесплатные приложения для&nbsp;телефона, компьютера и&nbsp;телевизора. Ссылки&nbsp;— ниже.</p></li>
+      <li data-reveal class="d2"><img class="steps__frog" src="img/frog-jump.webp" alt="" width="811" height="860" loading="lazy" data-drift><span class="num">03</span><h3 data-step-title>Подключите устройство</h3><p data-step-text>Нажмите в&nbsp;боте «Подключить устройство»&nbsp;— подписка сама добавится в&nbsp;приложение.</p></li>
+    </ol>
+
+    <div class="happ" id="devices" data-reveal>
+      <div class="happ__head">
+        <h3>Скачать приложение</h3>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-ios" aria-labelledby="tab-ios" data-panel="ios">
+        <a class="store" href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" rel="noopener" target="_blank"><span>Happ</span><small>App Store, другие страны</small></a>
+        <a class="store" href="https://apps.apple.com/us/app/incy/id6756943388" rel="noopener" target="_blank"><span>Incy</span><small>App Store, другие страны</small></a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-android" aria-labelledby="tab-android" data-panel="android" hidden>
+        <a class="store" href="/android/LargoVPN.apk"><span>LargoVPN</span><small>Наше приложение, вход через&nbsp;Telegram</small></a>
+        <a class="store" href="https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" rel="noopener"><span>Happ</span><small>Файл .apk с&nbsp;GitHub</small></a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=llc.itdev.incy" rel="noopener" target="_blank"><span>Incy</span><small>Google Play</small></a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" data-panel="windows" hidden>
+        <a class="store" href="/windows/LargoVPN-Setup-x64.exe" data-win-app><span>LargoVPN</span><small>Наше приложение, Windows 10 и&nbsp;11</small></a>
+        <a class="store" href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe" rel="noopener"><span>Happ</span><small>Windows 10 и&nbsp;11</small></a>
+        <a class="store" href="https://github.com/INCY-DEV/incy-platforms/releases" rel="noopener" target="_blank"><span>Incy</span><small>GitHub</small></a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" data-panel="mac" hidden>
+        <a class="store" href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" rel="noopener" target="_blank"><span>Happ</span><small>App Store, другие страны</small></a>
+        <a class="store" href="https://apps.apple.com/us/app/incy/id6756943388" rel="noopener" target="_blank"><span>Incy</span><small>App Store, другие страны</small></a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" data-panel="linux" hidden>
+        <a class="store" href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/Happ.linux.x64.deb" rel="noopener"><span>.deb</span><small>Ubuntu, Debian</small></a>
+        <a class="store" href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/Happ.linux.x64.rpm" rel="noopener"><span>.rpm</span><small>Fedora, openSUSE</small></a>
+        <a class="store" href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/Happ.linux.x64.pkg.tar.zst" rel="noopener"><span>.pkg.tar.zst</span><small>Arch</small></a>
+        <a class="store" href="https://github.com/INCY-DEV/incy-platforms/releases" rel="noopener" target="_blank"><span>Incy</span><small>GitHub</small></a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-tv" aria-labelledby="tab-tv" data-panel="tv" hidden>
+        <a class="store" href="https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" rel="noopener"><span>Happ для Android TV</span><small>Файл .apk с&nbsp;GitHub</small></a>
+        <a class="store" href="https://apps.apple.com/us/app/happ-proxy-utility-for-tv/id6748297274" rel="noopener" target="_blank"><span>Happ для Apple TV</span><small>App Store</small></a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=llc.itdev.incy" rel="noopener" target="_blank"><span>Incy для Android TV</span><small>Google Play</small></a>
+        <a class="store" href="https://apps.apple.com/us/app/incy/id6756943388" rel="noopener" target="_blank"><span>Incy для Apple TV</span><small>App Store</small></a>
+        <a class="store" href="https://www.happ.su/main/ru/faq/android-tv" rel="noopener" target="_blank"><span>Инструкция</span><small>Как добавить подписку на&nbsp;ТВ</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="prices">
+    <p class="eyebrow" data-reveal>Цены</p>
+    <h2 data-lines>Чем дольше срок, тем выгоднее</h2>
+    <!-- На телефоне вместо четырёх карточек один блок: переключатель срока и большая цена -->
+    <div class="switch" role="group" aria-label="Срок подписки" data-switch data-reveal>
+      <i class="switch__thumb" aria-hidden="true"></i>
+      <button type="button">1&nbsp;мес</button>
+      <button type="button">3&nbsp;мес</button>
+      <button type="button">6&nbsp;мес</button>
+      <button type="button">12&nbsp;мес</button>
+    </div>
+    <!-- Цены те же, что в bot/tariffs.py: это проверяет тест tests/test_tariffs.py -->
+    <ul class="prices__list">
+      <li data-reveal data-term="green" tabindex="0"><h3>1&nbsp;месяц</h3><p class="prices__day">4,3&nbsp;₽<small>в&nbsp;день</small></p><p class="prices__total"><b data-price="month">129&nbsp;₽</b> за&nbsp;месяц</p></li>
+      <li class="d1" data-reveal data-term="green" tabindex="0"><h3>3&nbsp;месяца</h3><p class="prices__day">3,9&nbsp;₽<small>в&nbsp;день</small></p><p class="prices__total"><b data-price="m3">349&nbsp;₽</b> за&nbsp;3&nbsp;месяца, выгода 9%</p></li>
+      <li class="d2" data-reveal data-term="silver" tabindex="0"><h3>6&nbsp;месяцев</h3><p class="prices__day">3,6&nbsp;₽<small>в&nbsp;день</small></p><p class="prices__total"><b data-price="m6">649&nbsp;₽</b> за&nbsp;6&nbsp;месяцев, выгода 16%</p></li>
+      <li class="is-best is-picked d2" data-reveal data-term="gold" tabindex="0"><em>Выгоднее всего</em><h3>12&nbsp;месяцев</h3><p class="prices__day">3,2&nbsp;₽<small>в&nbsp;день</small></p><p class="prices__total"><b data-price="m12">1169&nbsp;₽</b> за&nbsp;12&nbsp;месяцев, выгода 24%</p></li>
+    </ul>
+    <!-- Карта подписки: цвет зависит от срока, как в приложении. Срок выбирается в карточках выше -->
+    <div class="tier" data-reveal>
+      <!-- Карту можно покрутить мышью и пальцем, как в приложении: на обороте QR-код бота -->
+      <div class="tier__spin" data-spin role="button" tabindex="0" aria-label="Перевернуть карту">
+      <div class="tier__inner">
+      <div class="tier__card" data-tier-card>
+        <i class="tier__face"></i>
+        <i class="tier__face tier__face--silver"></i>
+        <i class="tier__face tier__face--gold"></i>
+        <div class="tier__top"><span class="logo">Largo<span>VPN</span></span><small data-tier-name>Золотая</small></div>
+        <img src="img/frog-play-still.webp" alt="" width="305" height="334" loading="lazy">
+        <div class="tier__text"><small>Ваша карта в&nbsp;приложении</small><b data-tier-term>12&nbsp;месяцев</b></div>
+      </div>
+      <div class="tier__back">
+        <img src="img/qr-bot.png?v=1" alt="QR-код: открыть бота в Telegram" width="440" height="440" loading="lazy">
+        <p>Наведите камеру телефона: бот откроется сразу</p>
+      </div>
+      </div>
+      </div>
+      <p class="tier__note">Срок определяет цвет карты: от&nbsp;6&nbsp;месяцев серебряная, от&nbsp;12 золотая.</p>
+    </div>
+    <ul class="prices__notes" data-reveal>
+      <li>В&nbsp;любой подписке: 3&nbsp;устройства и&nbsp;трафик без&nbsp;лимита.</li>
+      <li>Ещё одно устройство: <b data-price="device">29&nbsp;₽</b> в&nbsp;месяц.</li>
+      <li>Подписка не&nbsp;продлевается сама: списаний без&nbsp;вашего ведома нет.</li>
+    </ul>
+    <div class="prices__cta" data-reveal>
+      <a class="btn" href="https://t.me/largovpnsbot?start=site">Выбрать срок в&nbsp;боте</a>
+      <a class="link" href="https://my.largovpn.info/pay">Или оплатить на&nbsp;сайте</a>
+      <a class="link" href="terms.html">Условия оплаты и&nbsp;возврата</a>
+    </div>
+  </section>
+
+  <section class="giftcards" id="gift">
+    <p class="eyebrow" data-reveal>Подарок</p>
+    <h2 data-lines>Подарите LargoVPN</h2>
+    <p class="giftcards__lead" data-reveal>Четыре дизайна и&nbsp;пожелание на&nbsp;обороте. Получатель открывает карту и&nbsp;активирует её сам.</p>
+    <!-- Карты лежат веером. На компьютере раскрываются при наведении, на телефоне по нажатию (site/app.js) -->
+    <div class="fan" data-fan data-reveal>
+        <article class="fcard fcard--friend" tabindex="0" aria-label="Подарочная карта: перевернуть">
+          <div class="fcard__inner">
+            <div class="fcard__face">
+              <div class="fcard__top"><span class="logo">Largo<span>VPN</span></span><i class="fcard__chip"></i></div>
+              <img src="img/frog-pipe.webp" alt="" width="860" height="624" loading="lazy">
+              <div class="fcard__text"><small>Просто так</small><b>1&nbsp;месяц</b></div>
+            </div>
+            <div class="fcard__face fcard__back" aria-hidden="true">
+              <i class="fcard__stripe"></i>
+              <p class="fcard__wish">Просто так. Пусть всё открывается с первого раза</p>
+              <span class="logo">Largo<span>VPN</span></span>
+            </div>
+          </div>
+        </article>
+        <article class="fcard fcard--thanks" tabindex="0" aria-label="Подарочная карта: перевернуть">
+          <div class="fcard__inner">
+            <div class="fcard__face">
+              <div class="fcard__top"><span class="logo">Largo<span>VPN</span></span><i class="fcard__chip"></i></div>
+              <img src="img/frog-wave.webp" alt="" width="674" height="861" loading="lazy">
+              <div class="fcard__text"><small>Спасибо</small><b>3&nbsp;месяца</b></div>
+            </div>
+            <div class="fcard__face fcard__back" aria-hidden="true">
+              <i class="fcard__stripe"></i>
+              <p class="fcard__wish">Спасибо, что ты рядом!</p>
+              <span class="logo">Largo<span>VPN</span></span>
+            </div>
+          </div>
+        </article>
+        <article class="fcard fcard--largo" tabindex="0" aria-label="Подарочная карта: перевернуть">
+          <div class="fcard__inner">
+            <div class="fcard__face">
+              <div class="fcard__top"><span class="logo">Largo<span>VPN</span></span><i class="fcard__chip"></i></div>
+              <img src="img/frog-play-still.webp" alt="" width="305" height="334" loading="lazy">
+              <div class="fcard__text"><small>Подарочная карта</small><b>6&nbsp;месяцев</b></div>
+            </div>
+            <div class="fcard__face fcard__back" aria-hidden="true">
+              <i class="fcard__stripe"></i>
+              <p class="fcard__wish">Хорошего интернета и спокойных вечеров</p>
+              <span class="logo">Largo<span>VPN</span></span>
+            </div>
+          </div>
+        </article>
+        <article class="fcard fcard--birthday" tabindex="0" aria-label="Подарочная карта: перевернуть">
+          <div class="fcard__inner">
+            <div class="fcard__face">
+              <div class="fcard__top"><span class="logo">Largo<span>VPN</span></span><i class="fcard__chip"></i></div>
+              <img src="img/frog-jump.webp" alt="" width="811" height="860" loading="lazy">
+              <div class="fcard__text"><small>С&nbsp;днём рождения</small><b>12&nbsp;месяцев</b></div>
+            </div>
+            <div class="fcard__face fcard__back" aria-hidden="true">
+              <i class="fcard__stripe"></i>
+              <p class="fcard__wish">С днём рождения! Пусть всё работает и никогда не подводит</p>
+              <span class="logo">Largo<span>VPN</span></span>
+            </div>
+          </div>
+        </article>
+    </div>
+    <div class="giftcards__cta" data-reveal>
+      <a class="btn" href="https://t.me/largovpnsbot?start=site">Подарить в&nbsp;боте</a>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <p class="eyebrow" data-reveal>Вопросы</p>
+    <h2 data-lines>Коротко о&nbsp;главном</h2>
+    <input class="search" type="search" placeholder="Найти ответ" autocomplete="off" aria-label="Поиск по вопросам" data-faq-search data-reveal>
+    <p class="faq__count" data-faq-count aria-live="polite"></p>
+
+    <div class="faq__list" data-faq-list>
+      <details class="qa"><summary>Как подключиться?</summary><div class="qa__a"><p>Откройте бота и&nbsp;нажмите «Подключить устройство». Откроется инструкция для&nbsp;вашего устройства: скачайте Happ или Incy и&nbsp;добавьте подписку.</p></div></details>
+      <details class="qa"><summary>Есть пробный период?</summary><div class="qa__a"><p>Да, три дня бесплатно: все страны&nbsp;— 10&nbsp;ГБ, строка для мобильного интернета&nbsp;— до&nbsp;3&nbsp;ГБ из&nbsp;них. Включается в&nbsp;боте одной кнопкой, без&nbsp;оплаты.</p></div></details>
+      <details class="qa"><summary>Что такое Happ и&nbsp;Incy?</summary><div class="qa__a"><p>Бесплатные приложения, через которые работает подписка. Подойдёт любое из&nbsp;двух. Они есть для&nbsp;iPhone, Android, Windows, Mac, Linux и&nbsp;телевизоров. В&nbsp;российском App Store сейчас только Happ.</p></div></details>
+      <details class="qa"><summary>Что будет после пробного периода?</summary><div class="qa__a"><p>Ничего не&nbsp;спишется: подписка просто остановится. Продлить её можно в&nbsp;боте, когда захотите, а&nbsp;устройства и&nbsp;настройки сохранятся.</p></div></details>
+      <details class="qa"><summary>Спишут ли деньги сами?</summary><div class="qa__a"><p>Нет. Подписка не&nbsp;продлевается сама: каждое продление вы оплачиваете сами. Бот напомнит за&nbsp;3&nbsp;дня и&nbsp;за&nbsp;день до&nbsp;конца срока.</p></div></details>
+      <details class="qa"><summary>Работает на&nbsp;телевизоре?</summary><div class="qa__a"><p>Да, на&nbsp;Android TV и&nbsp;Apple TV. Установите Happ на&nbsp;телевизор: он покажет код. Введите его в&nbsp;приложении LargoVPN в&nbsp;Telegram, и&nbsp;подписка появится на&nbsp;экране.</p></div></details>
+      <details class="qa"><summary>Нужна регистрация?</summary><div class="qa__a"><p>Нет. Аккаунт&nbsp;— ваш Telegram: без&nbsp;почты, телефона и&nbsp;паролей.</p></div></details>
+      <details class="qa"><summary>Сколько устройств можно подключить?</summary><div class="qa__a"><p>До&nbsp;трёх в&nbsp;одной подписке. Нужно больше&nbsp;— докупите место в&nbsp;боте, в&nbsp;разделе «Мои устройства».</p></div></details>
+      <details class="qa"><summary>Сколько стоит?</summary><div class="qa__a"><p>От&nbsp;129&nbsp;₽ за&nbsp;месяц. За&nbsp;12&nbsp;месяцев&nbsp;— 1169&nbsp;₽, это 97&nbsp;₽ в&nbsp;месяц.</p></div></details>
+      <details class="qa"><summary>Как оплатить?</summary><div class="qa__a"><p>По&nbsp;СБП или криптовалютой. Платёжные данные к&nbsp;нам не&nbsp;попадают.</p></div></details>
+      <details class="qa"><summary>Вы храните историю посещений?</summary><div class="qa__a"><p>Нет. Мы не&nbsp;записываем, какие сайты вы открываете, и&nbsp;не&nbsp;храним историю подключений.</p></div></details>
+      <details class="qa"><summary>Не&nbsp;подключается</summary><div class="qa__a"><p>Проверьте, что подписка активна, и&nbsp;обновите её в&nbsp;приложении: потяните список серверов вниз. Попробуйте другой сервер. Не&nbsp;помогло&nbsp;— напишите в&nbsp;поддержку: @largovpnsupport.</p></div></details>
+      <details class="qa"><summary>Ссылку подписки увидел кто-то другой</summary><div class="qa__a"><p>В&nbsp;боте откройте «Мои устройства» и&nbsp;нажмите «Сбросить ссылку»&nbsp;— старая перестанет работать. Затем заново добавьте подписку на&nbsp;своих устройствах.</p></div></details>
+      <details class="qa"><summary>Как вернуть деньги?</summary><div class="qa__a"><p>Напишите в&nbsp;поддержку @largovpnsupport: укажите дату оплаты и&nbsp;причину.</p></div></details>
+    </div>
+
+    <div class="faq__empty" data-faq-empty hidden>
+      <img src="img/frog-shrug.webp" alt="" width="860" height="836" loading="lazy">
+      <p>Такого вопроса пока нет.<br><a href="https://t.me/largovpnsupport">Спросите в&nbsp;поддержке</a></p>
+    </div>
+  </section>
+
+  <section class="final">
+    <img class="final__frog" src="img/frog-wave.webp" alt="" width="674" height="861" loading="lazy" data-reveal data-drift>
+    <h2 data-lines>Три дня бесплатно</h2>
+    <p data-reveal class="d1">Без&nbsp;оплаты и&nbsp;привязки карты. Нужен только Telegram.</p>
+    <div class="final__cta d2" data-reveal>
+      <a class="btn" href="https://t.me/largovpnsbot?start=site">Открыть бота</a>
+      <a class="link" href="https://t.me/vpnlargo">Наша группа</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <!-- Лягушка спит на линии подвала: страница закончилась -->
+  <button class="foot__sleeper" type="button" data-sleeper aria-label="Спящая лягушка Ларго">
+    <span class="foot__bubble" data-sleeper-line hidden></span>
+    <img class="foot__frog" src="img/frog-sleep.webp" alt="" width="860" height="613" loading="lazy">
+  </button>
+  <a class="logo" href="#top">Largo<span>VPN</span></a>
+  <nav class="foot__links" aria-label="Ссылки">
+    <a href="https://t.me/largovpnsbot?start=site">Бот</a>
+    <a href="https://t.me/vpnlargo">Группа</a>
+    <a href="https://t.me/largovpnsupport">Поддержка</a>
+    <a href="#prices">Цены</a>
+    <a href="terms.html">Пользовательское соглашение</a>
+    <a href="privacy.html">Политика конфиденциальности</a>
+  </nav>
+  <p class="foot__copy">© 2026 LargoVPN · Поддержка: @largovpnsupport</p>
+</footer>
+
+<!-- Телефон: кнопка внизу экрана, пока на виду нет другой -->
+<a class="btn sticky-cta" href="https://t.me/largovpnsbot?start=site" data-sticky>Попробовать бесплатно</a>
+</body>
+</html>
