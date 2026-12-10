@@ -51,7 +51,7 @@ export const STEPS_BY_OS: Record<OsKey, [StepItem, StepItem, StepItem]> = {
   ],
   windows: [
     {
-      title: 'Скачайте LargoVPN',
+      title: 'Скачайте ByMeVPN',
       text: 'Наше приложение для\u00a0Windows 10 и\u00a011. Кнопка\u00a0— ниже.',
     },
     {
@@ -106,9 +106,9 @@ export const PANELS_BY_OS: Record<OsKey, StoreLink[]> = {
   ],
   android: [
     {
-      name: 'LargoVPN',
+      name: 'ByMeVPN',
       note: 'Наше приложение, вход через\u00a0Telegram',
-      href: '/android/LargoVPN.apk',
+      href: '/android/ByMeVPN.apk',
     },
     {
       name: 'Happ',
@@ -124,9 +124,9 @@ export const PANELS_BY_OS: Record<OsKey, StoreLink[]> = {
   ],
   windows: [
     {
-      name: 'LargoVPN',
+      name: 'ByMeVPN',
       note: 'Наше приложение, Windows 10 и\u00a011',
-      href: '/windows/LargoVPN-Setup-x64.exe',
+      href: '/windows/ByMeVPN-Setup-x64.exe',
       isWinApp: true,
     },
     {
@@ -351,7 +351,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Работает на\u00a0телевизоре?',
-    a: 'Да, на\u00a0Android TV и\u00a0Apple TV. Установите Happ на\u00a0телевизор: он покажет код. Введите его в\u00a0приложении LargoVPN в\u00a0Telegram, и\u00a0подписка появится на\u00a0экране.',
+    a: 'Да, на\u00a0Android TV и\u00a0Apple TV. Установите Happ на\u00a0телевизор: он покажет код. Введите его в\u00a0приложении ByMeVPN в\u00a0Telegram, и\u00a0подписка появится на\u00a0экране.',
   },
   {
     q: 'Нужна регистрация?',
@@ -375,7 +375,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Не\u00a0подключается',
-    a: 'Проверьте, что подписка активна, и\u00a0обновите её в\u00a0приложении: потяните список серверов вниз. Попробуйте другой сервер. Не\u00a0помогло\u00a0— напишите в\u00a0поддержку: @largovpnsupport.',
+    a: 'Проверьте, что подписка активна, и\u00a0обновите её в\u00a0приложении: потяните список серверов вниз. Попробуйте другой сервер. Не\u00a0помогло\u00a0— напишите в\u00a0поддержку: @ByMeVPNSupportBot.',
   },
   {
     q: 'Ссылку подписки увидел кто-то другой',
@@ -383,6 +383,6 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Как вернуть деньги?',
-    a: 'Напишите в\u00a0поддержку @largovpnsupport: укажите дату оплаты и\u00a0причину.',
+    a: 'Напишите в\u00a0поддержку @ByMeVPNSupportBot: укажите дату оплаты и\u00a0причину.',
   },
 ];
