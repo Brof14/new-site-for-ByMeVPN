@@ -330,7 +330,7 @@ button, input { font: inherit; color: inherit; }
 .stat__num { font: 600 32px/1 var(--display); letter-spacing: -.05em; margin-bottom: 8px; }
 .stat .quiet, .stat p:last-child { font-size: 14px; }
 .stat--accent { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); }
-.stat--accent p:last-child { color: rgba(11, 15, 12, .66); }
+.stat--accent p:last-child { color: rgba(7, 17, 29, .68); }
 .linkbox { margin-top: 16px; padding: 14px 18px; border-radius: 16px; background: var(--tile-2); box-shadow: inset 0 0 0 1px var(--line); font: 500 15px/1.4 var(--sans); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .linkbox__alt { margin-top: 14px; font-size: 14px; }
 .linkbox__alt .textbtn { padding: 0; font-size: 14px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
@@ -367,7 +367,7 @@ a.me__item { color: inherit; text-decoration: none; }
 
 .tabbar {
   position: fixed; z-index: 10; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; border-radius: 999px;
-  background: rgba(28, 36, 30, .72); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(16, 29, 43, .78); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
   box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 16px 40px -14px rgba(0, 0, 0, .9);
 }
 .tabbar a { padding: 10px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
@@ -377,7 +377,7 @@ a.me__item { color: inherit; text-decoration: none; }
   position: fixed; z-index: 20; left: 50%; top: 76px; transform: translate(-50%, -14px) scale(.96); opacity: 0; pointer-events: none; visibility: hidden;
   transition: opacity .22s, transform .45s var(--spring), visibility 0s .45s;
   padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
-  background: rgba(28, 36, 30, .96); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 16px 40px -14px rgba(0, 0, 0, .9);
+  background: rgba(16, 29, 43, .96); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 16px 40px -14px rgba(0, 0, 0, .9);
 }
 
 @media (min-width: 900px) {
