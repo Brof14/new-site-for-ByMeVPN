@@ -37,8 +37,10 @@ function subAppsPlugin(): Plugin {
 
     // Совместимость с основным доменом: /my/* и /app/*.
     for (const prefix of ['/my']) {
-      if (path === prefix || path.startsWith(`${prefix}/`)) {
-        if (path !== prefix && exists(path)) return null;
+      if (path === prefix || path === `${prefix}/` || path.startsWith(`${prefix}/`)) {
+        // Directory /my/ must resolve to the cabinet entry HTML, not the root SPA.
+        // Existing assets (CSS/JS/images) still pass through unchanged.
+        if (path !== prefix && path !== `${prefix}/` && exists(path)) return null;
         return `${prefix}/index.html${query}`;
       }
     }
