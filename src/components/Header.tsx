@@ -61,7 +61,7 @@ export function Header() {
 
   return (
     <header className={headerClass} ref={headerRef} data-top>
-      <a className="logo" href="#top" aria-label="LargoVPN — в начало">
+      <a className="logo" href="#top" aria-label="ByMeVPN — в начало">
         Largo<span>VPN</span>
       </a>
       <nav className="top__nav" id="top-menu" aria-label="Разделы">
@@ -91,7 +91,7 @@ export function Header() {
         <i />
         <i />
       </button>
-      <a className="btn btn--small" href="https://t.me/largovpnsbot?start=site">
+      <a className="btn btn--small" href="https://t.me/ByMeVPNbot?start=site">
         Открыть бота
       </a>
     </header>
