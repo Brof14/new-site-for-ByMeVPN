@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { env } from 'node:process';
 import { mockApiPlugin } from './plugins/mockApi.mjs';
 
 /**
@@ -63,11 +64,10 @@ function subAppsPlugin(): Plugin {
   };
 }
 
-const BYMEVPN_HOSTS = [
-  'bymevpn.duckdns.org',
-  'my.bymevpn.duckdns.org',
-  'app.bymevpn.duckdns.org',
-];
+const BYMEVPN_HOSTS = (env.BYMEVPN_ALLOWED_HOSTS || 'bymevpn.duckdns.org')
+  .split(',')
+  .map((host) => host.trim().toLowerCase())
+  .filter(Boolean);
 
 export default defineConfig({
   plugins: [react(), subAppsPlugin(), mockApiPlugin()],
