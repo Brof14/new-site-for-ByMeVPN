@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>LargoVPN — личный кабинет</title>
-  <meta name="description" content="Личный кабинет LargoVPN: подписка, оплата и устройства.">
+  <title>ByMeVPN — личный кабинет</title>
+  <meta name="description" content="Личный кабинет ByMeVPN: подписка, оплата и устройства.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0b0f0c">
-  <link rel="icon" type="image/png" href="/img/favicon.png?v=2">
-  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#07111d">
+  <link rel="icon" type="image/png" href="/img/bymevpn-logo.png">
+  <link rel="apple-touch-icon" href="/img/bymevpn-logo.png">
   <link rel="preload" as="font" href="/fonts/unbounded-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="/fonts/onest-cyrillic.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/my/app.css">
@@ -16,7 +16,7 @@
   <script src="/my/app.js" defer></script>
 </head>
 <body>
-<!-- Личный кабинет LargoVPN (web/): вход и регистрация, дальше — кабинет. Макет: web/mockups/b.html -->
+<!-- Личный кабинет ByMeVPN (web/): вход и регистрация, дальше — кабинет. Макет: web/mockups/b.html -->
 
 <div class="boot" data-screen="boot" aria-busy="true" aria-label="Загрузка"><span class="logo boot__mark">Largo<span>VPN</span></span></div>
 
@@ -33,7 +33,7 @@
 
   <!-- Вход и регистрация: одна форма, вкладки сверху -->
   <section class="step" data-step="login">
-    <h1 data-title>Вход в LargoVPN</h1>
+    <h1 data-title>Вход в ByMeVPN</h1>
     <p class="lead" data-lead>Подписка, оплата и устройства без Telegram</p>
     <div class="tabs" role="tablist" aria-label="Вход или регистрация" data-tabs>
       <span class="tabs__thumb" aria-hidden="true"></span>
@@ -110,7 +110,7 @@
   <section class="step" data-step="telegram" hidden>
     <h1>Вход через Telegram</h1>
     <p class="lead">Откройте бота и&nbsp;нажмите «Войти». Если вы пользуетесь ботом, подписка и&nbsp;баланс будут на&nbsp;месте</p>
-    <a class="btn btn--wide" data-tg-link href="https://t.me/largovpnsbot" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
+    <a class="btn btn--wide" data-tg-link href="https://t.me/ByMeVPNbot?start=site" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
     <div class="qr" data-tg-qr hidden>
       <div class="qr__code" data-tg-qr-img role="img" aria-label="QR-код входа"></div>
       <p>Или наведите камеру телефона, где есть Telegram</p>
@@ -389,8 +389,8 @@
     <!-- Подарок по ссылке <домен>/my/gift#<код> -->
     <section class="page" data-page="gift" hidden>
       <div class="giftopen">
-        <img class="giftopen__card" data-open-card src="/img/cards/largo-m3.jpg" alt="Подарочная карта LargoVPN" width="1280" height="840">
-        <h1 class="page__title" data-open-title>Вам подарили LargoVPN</h1>
+        <img class="giftopen__card" data-open-card src="/img/cards/largo-m3.jpg" alt="Подарочная карта ByMeVPN" width="1280" height="840">
+        <h1 class="page__title" data-open-title>Вам подарили ByMeVPN</h1>
         <p class="giftopen__msg" data-open-msg hidden></p>
         <p class="quiet" data-open-note></p>
         <div class="hero__actions"><button class="btn" type="button" data-open-redeem>Получить подарок</button></div>
@@ -431,7 +431,7 @@
           <!-- Привязка: ссылка в бота, там кнопка «Привязать» (bot/services/merge.py) -->
           <button class="btn" type="button" data-pr-link hidden><span class="tg tg--dark" aria-hidden="true"><i></i></span>Привязать Telegram</button>
           <div class="linking" data-pr-linking hidden>
-            <a class="btn" data-pr-link-open href="https://t.me/largovpnsbot" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
+            <a class="btn" data-pr-link-open href="https://t.me/ByMeVPNbot?start=site" target="_blank" rel="noopener"><span class="tg tg--dark" aria-hidden="true"><i></i></span>Открыть Telegram</a>
             <div class="qr" data-pr-link-qr hidden>
               <div class="qr__code" data-pr-link-qr-img role="img" aria-label="QR-код привязки"></div>
               <p>Или наведите камеру телефона, где есть Telegram</p>
