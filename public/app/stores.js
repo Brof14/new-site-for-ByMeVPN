@@ -3,7 +3,7 @@
    в октябре 2026 года, поэтому на iPhone он идёт как вариант для других стран. В ноябре 2026
    пропали Happ Plus (App Store, все страны) и Happ в Google Play: на Android главная — Happ.apk
    с GitHub разработчика, на iPhone и Mac — Happ из App Store других стран. */
-window.LargoStores = (() => {
+window.ByMeStores = (() => {
   const HAPP_WORLD = ["Happ", "App Store, другие страны", "https://apps.apple.com/us/app/happ-proxy-utility/id6504287215"];
   const INCY_APPLE = ["Incy", "App Store, другие страны", "https://apps.apple.com/us/app/incy/id6756943388"];
   const INCY_PLAY = ["Incy", "Google Play", "https://play.google.com/store/apps/details?id=llc.itdev.incy"];
@@ -16,10 +16,10 @@ window.LargoStores = (() => {
   return {
     // Своё приложение для Android: вход через Telegram, подписку в него добавлять не нужно.
     // Постоянная ссылка на последнюю версию (app/tools/publish_release.sh)
-    ownAndroid: "https://largovpn.info/android/LargoVPN.apk",
+    ownAndroid: "https://bymevpn.duckdns.org/android/ByMeVPN.apk",
     // Для Windows — установщик; на ноутбуках с ARM (Snapdragon) — свой
-    ownWindows: "https://largovpn.info/windows/LargoVPN-Setup-x64.exe",
-    ownWindowsArm: "https://largovpn.info/windows/LargoVPN-Setup-arm64.exe",
+    ownWindows: "https://bymevpn.duckdns.org/windows/ByMeVPN-Setup-x64.exe",
+    ownWindowsArm: "https://bymevpn.duckdns.org/windows/ByMeVPN-Setup-arm64.exe",
     forPlatform(platform) {
       const apple = { main: HAPP_WORLD, more: [INCY_APPLE] };
       return {
