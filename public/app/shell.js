@@ -137,7 +137,7 @@
   const events = {};
   const ua = navigator.userAgent;
   const platform = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : /Mac/.test(ua) ? "macos" : "tdesktop";
-  const store = (key) => `largo-${mode}:${key}`;
+  const store = (key) => `bymevpn-${mode}:${key}`;
 
   const orientation = {
     beta: 0, gamma: 0, alpha: 0,
