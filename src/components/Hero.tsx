@@ -7,20 +7,20 @@ interface HeroProps {
 
 const PHONE_SCREENS = [
   {
-    src: '/img/app-home.webp?v=8',
+    src: '/img/bymevpn-app-home.svg?v=1',
     alt: 'Главный экран приложения ByMeVPN: золотая карта подписки',
     eager: true,
   },
   {
-    src: '/img/app-pay.webp?v=5',
+    src: '/img/bymevpn-app-pay.svg?v=1',
     alt: 'Выбор срока подписки с ценой в день',
   },
   {
-    src: '/img/app-notices.webp?v=1',
+    src: '/img/bymevpn-app-notices.svg?v=1',
     alt: 'Лента уведомлений: оплаты, подарки и напоминания',
   },
   {
-    src: '/img/app-connect.webp?v=3',
+    src: '/img/bymevpn-app-connect.svg?v=1',
     alt: 'Подключение: Happ и добавление подписки одной кнопкой',
   },
 ];
