@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1280" viewBox="0 0 600 1280"><defs>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#158fff"/><stop offset=".52" stop-color="#27d5e8"/><stop offset="1" stop-color="#6be6bc"/></linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153b52"/><stop offset=".52" stop-color="#10283b"/><stop offset="1" stop-color="#0b1928"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#158fff" stop-opacity=".25"/><stop offset="1" stop-color="#158fff" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+  <style>
+    .t{font-family:Onest,Arial,sans-serif;fill:#f3f7fb}
+    .muted{fill:#a9b9c8;font-family:Onest,Arial,sans-serif}
+    .display{font-family:Onest,Arial,sans-serif;font-weight:700;fill:#f3f7fb}
+    .small{font-size:17px}.body{font-size:21px}.h{font-size:29px;font-weight:700}
+    .brand{font-family:Onest,Arial,sans-serif;font-weight:800;fill:#f3f7fb}
+  </style>
+</defs>
+<rect width="600" height="1280" rx="48" fill="#07111d"/>
+<ellipse cx="550" cy="20" rx="330" ry="330" fill="url(#glow)"/>
+<ellipse cx="0" cy="600" rx="250" ry="320" fill="#27d5e8" opacity=".035"/>
+<text x="38" y="88" class="display" font-size="42">Подключение</text><text x="38" y="144" class="muted body">Подключите устройство за минуту</text>
+<line x1="38" y1="190" x2="562" y2="190" stroke="#ffffff" stroke-opacity=".12"/>
+<text x="40" y="252" fill="#27d5e8" font-family="Onest" font-size="22" font-weight="800">01</text><text x="40" y="308" class="display" font-size="28">Установите приложение</text><text x="40" y="352" class="muted body">Выберите Happ или другое приложение.</text>
+<rect x="30" y="390" width="540" height="84" rx="22" fill="#101d2b"/><text x="58" y="442" class="t body">Happ</text><text x="540" y="442" text-anchor="end" class="muted small">App Store / GitHub</text>
+<line x1="38" y1="520" x2="562" y2="520" stroke="#ffffff" stroke-opacity=".12"/>
+<text x="40" y="584" fill="#27d5e8" font-family="Onest" font-size="22" font-weight="800">02</text><text x="40" y="640" class="display" font-size="28">Добавьте подписку</text><text x="40" y="684" class="muted body">Одна кнопка — и ссылка появится</text><text x="40" y="716" class="muted body">в установленном приложении.</text>
+<rect x="30" y="754" width="540" height="86" rx="24" fill="url(#brand)"/><text x="300" y="808" text-anchor="middle" fill="#061521" font-family="Onest" font-size="23" font-weight="800">Добавить в Happ</text>
+<line x1="38" y1="884" x2="562" y2="884" stroke="#ffffff" stroke-opacity=".12"/>
+<text x="40" y="948" fill="#27d5e8" font-family="Onest" font-size="22" font-weight="800">03</text><text x="40" y="1004" class="display" font-size="28">Другое устройство</text><text x="40" y="1048" class="muted body">Откройте раздел «Подключение»</text><text x="40" y="1080" class="muted body">и добавьте второе устройство.</text>
+<rect x="30" y="1120" width="540" height="86" rx="24" fill="#101d2b" stroke="#ffffff" stroke-opacity=".12"/><text x="300" y="1174" text-anchor="middle" class="t body">Показать QR-код</text></svg>
