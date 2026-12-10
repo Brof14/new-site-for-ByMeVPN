@@ -60,7 +60,7 @@ export function DocPage({ kind }: DocPageProps) {
     <>
       <header className="doc-top">
         <a className="logo" href="/" aria-label="ByMeVPN — на главную">
-          Largo<span>VPN</span>
+          ByMe<span>VPN</span>
         </a>
       </header>
       {kind === 'terms' ? (
@@ -91,7 +91,7 @@ function TermsContent({ toc, mainRef }: DocBodyProps) {
       <p>
         1.1. Настоящее Пользовательское соглашение (далее — «Соглашение») регулирует порядок использования
         онлайн-сервиса ByMeVPN: Telegram-бота @ByMeVPNbot, мини-приложения в Telegram и сайта
-        largovpn.info (далее — «Сервис»), предоставляемого Администрацией.
+        bymevpn.duckdns.org (далее — «Сервис»), предоставляемого Администрацией.
       </p>
       <p>
         1.2. Используя Сервис, включая запуск бота, оплату услуг или получение доступа, Пользователь
@@ -230,7 +230,7 @@ function TermsContent({ toc, mainRef }: DocBodyProps) {
       <h2>10. Контактная информация</h2>
       <p>
         10.1. По всем вопросам Пользователь может обратиться в службу поддержки в Telegram:{' '}
-        <a href="https://t.me/largovpnsupport">@ByMeVPNSupportBot</a>.
+        <a href="https://t.me/ByMeVPNSupportBot">@ByMeVPNSupportBot</a>.
       </p>
       <p>
         Используя Сервис (в том числе запуская бота и/или вводя команду /start), Пользователь подтверждает, что
@@ -251,7 +251,7 @@ function PrivacyContent({ toc, mainRef }: DocBodyProps) {
       <p>
         1.1. Настоящая Политика конфиденциальности (далее — «Политика») регулирует порядок обработки и защиты
         информации, которую Пользователь передаёт при использовании сервиса ByMeVPN: Telegram-бота
-        @ByMeVPNbot, мини-приложения в Telegram и сайта largovpn.info (далее — «Сервис»).
+        @ByMeVPNbot, мини-приложения в Telegram и сайта bymevpn.duckdns.org (далее — «Сервис»).
       </p>
       <p>
         1.2. Используя Сервис, Пользователь подтверждает своё согласие с условиями Политики. Если Пользователь
@@ -347,7 +347,7 @@ function PrivacyContent({ toc, mainRef }: DocBodyProps) {
       <h2>8. Контакты</h2>
       <p>
         8.1. По всем вопросам Пользователь может обратиться в службу поддержки в Telegram:{' '}
-        <a href="https://t.me/largovpnsupport">@ByMeVPNSupportBot</a>.
+        <a href="https://t.me/ByMeVPNSupportBot">@ByMeVPNSupportBot</a>.
       </p>
     </main>
   );
