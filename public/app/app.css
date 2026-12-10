@@ -240,7 +240,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 }
 @keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-4px); } }
 .btn--method.is-main { color: var(--bg); background: var(--accent); }
-.btn--method.is-main span { color: rgba(11, 15, 12, .7); }
+.btn--method.is-main span { color: rgba(7, 17, 29, .72); }
 .btn--method.is-busy span { display: none; }
 .link-btn {
   align-self: center; margin-top: 4px; padding: 12px; border: 0; background: none; cursor: pointer;
@@ -946,15 +946,15 @@ button.notice { cursor: pointer; }
 }
 .sheet--receipt.is-open .receipt { transform: none; }
 .receipt__brand { font: 600 15px/1 var(--display); letter-spacing: -.03em; }
-.receipt__brand i { font-style: normal; color: #1f8f61; }
+.receipt__brand i { font-style: normal; color: #6be6bc; }
 .receipt__number { margin-top: 16px; font-size: 13px; color: #5d665f; font-variant-numeric: tabular-nums; }
 .receipt__title { margin: 4px 0 14px; font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
 .receipt__lines div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px dashed rgba(23, 28, 24, .25); font-size: 15px; }
 .receipt__lines dt { color: #5d665f; }
 .receipt__lines dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .receipt__stamp {
-  position: absolute; right: 16px; top: 18px; padding: 5px 9px; border: 2px solid #1f8f61; border-radius: 8px;
-  font: 600 11px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: #1f8f61;
+  position: absolute; right: 16px; top: 18px; padding: 5px 9px; border: 2px solid #6be6bc; border-radius: 8px;
+  font: 600 11px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: #6be6bc;
   transform: rotate(8deg); opacity: .9;
 }
 .receipt__stamp.is-refunded { color: #b4532a; border-color: #b4532a; }
@@ -1038,7 +1038,7 @@ button.notice { cursor: pointer; }
   display: flex; align-items: center; justify-content: center;
   height: 44px; margin-top: var(--tg-content-safe-area-inset-top, 0px); padding: 0 56px;
   font: 600 15px/1 var(--sans); color: var(--text);
-  background: rgba(11, 15, 12, .66);
+  background: rgba(7, 17, 29, .68);
   -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
   box-shadow: inset 0 -.5px 0 rgba(255, 255, 255, .12);
   opacity: 0; transform: translateY(-8px); pointer-events: none;
@@ -1214,7 +1214,7 @@ button.notice { cursor: pointer; }
    кнопки снизу вместо тех, что рисует Telegram. Классы demo-* остались с тех пор, когда было только демо */
 .demo-bar {
   position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 10px;
-  background: rgba(11, 15, 12, .86); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  background: rgba(7, 17, 29, .9); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
   box-shadow: inset 0 -.5px 0 var(--line);
 }
 .demo-bar [hidden] { display: none; }
@@ -1227,7 +1227,7 @@ button.notice { cursor: pointer; }
 .demo-bar__bot { padding: 9px 13px; border-radius: 999px; font: 600 14px/1 var(--sans); color: var(--bg); background: var(--accent); text-decoration: none; }
 .demo-buttons {
   position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; max-width: 480px; margin: 0 auto;
-  padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(11, 15, 12, 0), var(--bg) 35%);
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(7, 17, 29, 0), var(--bg) 35%);
 }
 .demo-buttons:not(:has(.demo-button:not([hidden]))) { display: none; }
 .demo-button {
