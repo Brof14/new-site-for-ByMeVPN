@@ -22,7 +22,7 @@
   // Личный кабинет на сайте (shell.js): вход через бота, сессия в cookie
   const web = tg.initData === "web";
   // Кабинет на сайте: my. рядом с адресом приложения (app.), на стенде — боевой адрес
-  const SITE_HOST = location.hostname.startsWith("app.") ? `my.${location.hostname.slice(4)}` : location.hostname;
+  const SITE_HOST = "my.bymevpn.duckdns.org";
 
   // Шапка, фон и нижняя полоса Telegram — в цвет приложения
   tg.ready();
@@ -1840,9 +1840,9 @@
 
   async function renderConnect() {
     const current = platform();
-    const stores = window.LargoStores.forPlatform(current);
+    const stores = window.ByMeStores.forPlatform(current);
     $("[data-platform-note]").textContent = `Бесплатно. Показываем версию для ${PLATFORM_NAMES[current]}.`;
-    ownAppUrl = { android: window.LargoStores.ownAndroid, windows: window.LargoStores.ownWindows }[current] || "";
+    ownAppUrl = { android: window.ByMeStores.ownAndroid, windows: window.ByMeStores.ownWindows }[current] || "";
     $("[data-own-app]").hidden = !ownAppUrl;
     $("[data-own-app]").href = ownAppUrl;
     // Telegram на Windows — это Chromium: он честно говорит, что процессор ARM
@@ -1850,7 +1850,7 @@
     if (current === "windows" && uaData && uaData.getHighEntropyValues) {
       uaData.getHighEntropyValues(["architecture"]).then((v) => {
         if (v.architecture !== "arm") return;
-        ownAppUrl = window.LargoStores.ownWindowsArm;
+        ownAppUrl = window.ByMeStores.ownWindowsArm;
         $("[data-own-app]").href = ownAppUrl;
       }).catch(() => {});
     }
@@ -2085,7 +2085,7 @@
     card.innerHTML = `
       <div class="gcard__inner">
         <div class="gcard__face gcard__front">
-          <div class="gcard__top"><span class="pass__brand">Largo<i>VPN</i></span><i class="gcard__chip"></i></div>
+          <div class="gcard__top"><span class="pass__brand">ByMe<i>VPN</i></span><i class="gcard__chip"></i></div>
           <img class="gcard__frog" src="/img/${frog}.webp" alt="">
           <div><p class="gcard__label"></p><b class="gcard__term"></b></div>
         </div>
