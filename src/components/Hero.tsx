@@ -294,7 +294,7 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
           />
           <span className="line">
             <span>
-              Largo<i>VPN</i>
+              ByMe<i>VPN</i>
             </span>
           </span>
         </h1>
