@@ -103,9 +103,7 @@ try {
   assert.match(logo.contentType, /image\/png/, 'shared logo must be served as PNG');
 
   const mainAppPath = await request('/app/', 'bymevpn.duckdns.org');
-  assertOk(mainAppPath, 'main host /app/ remains on the main-site fallback');
-  assert.match(mainAppPath.body, /ByMeVPN — VPN в Telegram/);
-  assert.doesNotMatch(mainAppPath.body, /<title>ByMeVPN<\/title>/);
+  assert.equal(mainAppPath.status, 404, 'main-host /app/ is reserved for the backend and must not serve Mini App');
 
   console.log('Preview smoke test passed: main site, cabinet routes on both host modes, Mini App host, static assets and reserved main-host /app/.');
 } finally {
