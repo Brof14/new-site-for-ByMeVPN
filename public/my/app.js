@@ -260,7 +260,7 @@
     const error = $("[data-error]", account);
     error.textContent = "";
     if (!email.value.trim()) return failed(account, new Error("Введите почту."), email);
-    if (password.value.length < 8 && state.mode === "register") return failed(account, new Error("Пароль — не короче 8 знаков."), password);
+    if (password.value.length < 10 && state.mode === "register") return failed(account, new Error("Пароль — не короче 10 знаков."), password);
     if (!password.value) return failed(account, new Error("Введите пароль."), password);
     if (state.mode === "register" && !consent.checked) return failed(account, new Error("Отметьте согласие с условиями."));
     const button = $("[data-submit]");
@@ -272,8 +272,13 @@
       } else {
         state.email = email.value.trim();
         state.password = password.value;
-        await sendSignup();
-        showCode();
+        const signup = await sendSignup();
+        if (signup.verification_required) {
+          state.password = "";
+          showCode();
+        } else {
+          await enter();
+        }
       }
     } catch (failure) {
       failed(account, failure, state.mode === "login" ? password : null);
@@ -284,7 +289,8 @@
 
   async function sendSignup() {
     const sent = await api("/api/auth/register", { email: state.email, password: state.password, consent: true });
-    resendTimer(sent.resend_in || 60);
+    if (sent.verification_required) resendTimer(0);
+    return sent;
   }
 
   // --- Код из письма
@@ -293,11 +299,13 @@
   const resend = $("[data-resend]");
 
   function showCode() {
-    $("[data-code-lead]").textContent = `Отправили код на ${state.email}. Если письма нет пару минут, загляните в «Спам»`;
+    $("[data-code-lead]").textContent = `Отправили письмо на ${state.email}. Откройте его и нажмите ссылку подтверждения. Затем вернитесь в кабинет и обновите страницу.`;
     codeForm.elements.code.value = "";
-    paintCode();
+    codeForm.elements.code.disabled = true;
+    otp.hidden = true;
+    $(".btn", codeForm).hidden = true;
+    resend.hidden = true;
     showStep("code");
-    codeForm.elements.code.focus();
   }
 
   // Клетки повторяют поле: цифра на месте, мигающая черта — где будет следующая
@@ -428,16 +436,10 @@
     tgLink.classList.add("is-busy");
     try {
       const data = await api("/api/web/login", {});
-      if (data.status === "active") return enter();
-      tgLink.href = data.url;
-      state.tgUntil = Date.now() + data.expires_in * 1000;
-      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const svg = await fetch("/api/web/login/qr", { headers: { Authorization: "Web" }, cache: "no-store" });
-        if (svg.ok) {
-          $("[data-tg-qr-img]").innerHTML = await svg.text();
-          $("[data-tg-qr]").hidden = false;
-        }
-      }
+      state.tgToken = data.session_token;
+      tgLink.href = data.bot_url;
+      state.tgUntil = Date.now() + 10 * 60 * 1000;
+      $("[data-tg-qr]").hidden = true;
     } catch (failure) {
       $("[data-error]", tgStep).textContent = failure.message;
     } finally {
@@ -452,8 +454,8 @@
     if (Date.now() > state.tgUntil) return startTelegram(); // ссылка живёт 10 минут
     try {
       const { status } = await api("/api/web/login");
-      if (status === "active") await enter();
-      else if (status === "closed") await startTelegram();
+      if (status === "authenticated") await enter();
+      else if (status === "expired") await startTelegram();
     } catch (_) {
       // Нет связи — спросим в следующий раз
     }
