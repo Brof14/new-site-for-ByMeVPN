@@ -44,15 +44,15 @@ export function Footer({ isHoliday, frogSrc }: FooterProps) {
         Largo<span>VPN</span>
       </a>
       <nav className="foot__links" aria-label="Ссылки">
-        <a href="https://t.me/largovpnsbot?start=site">Бот</a>
-        <a href="https://t.me/vpnlargo">Группа</a>
-        <a href="https://t.me/largovpnsupport">Поддержка</a>
+        <a href="https://t.me/ByMeVPNbot?start=site">Бот</a>
+        <a href="https://t.me/ByMeVPN">Группа</a>
+        <a href="https://t.me/ByMeVPNSupportBot">Поддержка</a>
         <a href="#prices">Цены</a>
         <a href="/terms.html">Пользовательское соглашение</a>
         <a href="/privacy.html">Политика конфиденциальности</a>
       </nav>
       {isHoliday && <p className="ny-wish">Тихих праздников</p>}
-      <p className="foot__copy">© 2026 LargoVPN · Поддержка: @largovpnsupport</p>
+      <p className="foot__copy">© 2026 ByMeVPN · Поддержка: @ByMeVPNSupportBot</p>
     </footer>
   );
 }
