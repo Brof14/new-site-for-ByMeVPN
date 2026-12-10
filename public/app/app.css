@@ -1,4 +1,4 @@
-/* LargoVPN — мини-приложение. Та же система, что у сайта: тёмный фон, один зелёный акцент,
+/* ByMeVPN — мини-приложение. Та же система, что у сайта: тёмный фон, один зелёный акцент,
    Unbounded для крупных цифр и заголовков, Onest для текста. Только телефон: оно открывается в Telegram. */
 
 /* Шрифты — те же файлы, что у сайта (site/fonts), отдаются нашим сервером */
@@ -72,13 +72,13 @@
 }
 
 :root {
-  --bg: #0b0f0c;
-  --bg-2: #121813;
-  --bg-3: #19211b;
-  --text: #f1f4ef;
-  --muted: #8d998f;
-  --line: rgba(241, 244, 239, .1);
-  --accent: #7deb9a;
+  --bg: #07111d;
+  --bg-2: #101d2b;
+  --bg-3: #142638;
+  --text: #f3f7fb;
+  --muted: #a9b9c8;
+  --line: rgba(243, 247, 251, .1);
+  --accent: #6be6bc;
   --warn: #ffc266;
   --danger: #ff7b7b;
 
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; }
   transition: opacity .7s;
 }
 html[data-screen="home"] .ambient { opacity: 1; }
-html[data-ambient="green"] { --ambient: rgba(125, 235, 154, .15); }
+html[data-ambient="green"] { --ambient: rgba(107, 230, 188, .15); }
 html[data-ambient="silver"] { --ambient: rgba(196, 212, 222, .22); }
 html[data-ambient="gold"] { --ambient: rgba(224, 174, 76, .32); }
 
@@ -213,15 +213,15 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 @media (hover: hover) and (pointer: fine) {
   .tile:hover, .balance:hover, .plan:hover, .store:hover, .amount:hover, button.notice:hover, .group__row:hover, .purchases button:hover { background-color: var(--bg-3); }
   .btn:hover { filter: brightness(1.07); }
-  .bell:hover { background: rgba(241, 244, 239, .12); }
-  .peek__menu button:hover { background: rgba(241, 244, 239, .08); }
+  .bell:hover { background: rgba(243, 247, 251, .12); }
+  .peek__menu button:hover { background: rgba(243, 247, 251, .08); }
 }
 /* Всё, на что можно нажать, отвечает одинаково */
 .balance, .store, .term, .link-btn, .devices button, .plan, .amount, .tile, .bell, button.notice, .gift-peek { transition: transform .6s var(--spring), opacity .2s; }
 .balance:active, .store:active, .term:active, .devices button:active, .plan:active, .amount:active, .tile:active, button.notice:active, .gift-peek:active { transform: scale(.97); transition-duration: .1s; }
 .link-btn:active { opacity: .6; }
 .group__row, .qa summary { transition: background-color .15s; }
-.group__row:active, .qa summary:active { background-color: rgba(241, 244, 239, .05); }
+.group__row:active, .qa summary:active { background-color: rgba(243, 247, 251, .05); }
 .btn--method { justify-content: space-between; width: 100%; height: 60px; padding: 0 20px; color: var(--text); background: var(--bg-2); }
 .btn--method b { font-weight: 600; }
 .btn--method span { color: var(--muted); font-weight: 500; }
@@ -257,7 +257,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 .bell {
   position: relative; flex: none; display: grid; place-items: center;
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  color: var(--text); background: rgba(241, 244, 239, .07);
+  color: var(--text); background: rgba(243, 247, 251, .07);
   -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
   box-shadow: var(--glass-edge);
 }
@@ -280,18 +280,18 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
   display: inline-flex; flex: none; align-items: center; gap: 8px;
   height: 30px; padding: 0 12px; border-radius: 999px;
   font: 500 13px/1 var(--sans);
-  color: var(--accent); background: rgba(125, 235, 154, .12);
+  color: var(--accent); background: rgba(107, 230, 188, .12);
   box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .24);
 }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip--warn { color: var(--warn); background: rgba(255, 194, 102, .12); }
-.chip--off { color: var(--muted); background: rgba(241, 244, 239, .06); }
+.chip--off { color: var(--muted); background: rgba(243, 247, 251, .06); }
 
 /* Карта подписки, как в Wallet. Цвет зависит от купленного срока */
 .pass {
-  --pass: url("/img/grain.webp") 0 0 / 128px, radial-gradient(120% 100% at 88% -8%, rgba(125, 235, 154, .17), transparent 60%), linear-gradient(155deg, #1b3226, #13241b 58%, #0f1c15);
+  --pass: url("/img/grain.webp") 0 0 / 128px, radial-gradient(120% 100% at 88% -8%, rgba(107, 230, 188, .17), transparent 60%), linear-gradient(155deg, #173b4b, #102b3b 58%, #0b1c2a);
   /* Текст на карте. На металле он тёмный и будто выгравирован: снизу у букв светлая кромка */
-  --ink: var(--text); --ink-soft: rgba(241, 244, 239, .74); --ink-edge: none;
+  --ink: var(--text); --ink-soft: rgba(243, 247, 251, .74); --ink-edge: none;
   position: relative; perspective: 1200px; cursor: pointer; color: var(--ink);
   touch-action: pan-y; /* Вбок карту крутит палец, вниз страница листается как обычно */
   -webkit-touch-callout: none;
@@ -393,7 +393,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
   content: ""; position: absolute; z-index: 3; inset: -40%; pointer-events: none;
   background:
     radial-gradient(closest-side at 50% 42%, rgba(255, 255, 255, .22), transparent 62%),
-    linear-gradient(115deg, transparent 34%, rgba(125, 235, 154, .08) 44%, rgba(120, 190, 255, .09) 52%, rgba(255, 160, 220, .08) 60%, transparent 70%);
+    linear-gradient(115deg, transparent 34%, rgba(107, 230, 188, .08) 44%, rgba(120, 190, 255, .09) 52%, rgba(255, 160, 220, .08) 60%, transparent 70%);
   transform: translate(calc(var(--tilt-x, 0) * 22%), calc(var(--tilt-y, 0) * 22%));
   will-change: transform;
 }
@@ -421,13 +421,13 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35));
 }
 .pass .note, .pass .ring__label span { color: var(--ink-soft); }
-.pass__qr { flex: none; padding: 5px 8px; border-radius: 8px; font: 600 11px/1 var(--display); letter-spacing: .02em; color: rgba(241, 244, 239, .78); background: rgba(255, 255, 255, .08); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .24); }
+.pass__qr { flex: none; padding: 5px 8px; border-radius: 8px; font: 600 11px/1 var(--display); letter-spacing: .02em; color: rgba(243, 247, 251, .78); background: rgba(255, 255, 255, .08); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .24); }
 
 /* Кольцо срока, как кольца активности: начинается сверху и идёт по часовой стрелке */
 .ring { position: relative; width: clamp(148px, 44vw, 176px); aspect-ratio: 1; }
 .ring svg { display: block; width: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 11; }
-.ring__track { stroke: rgba(241, 244, 239, .09); }
+.ring__track { stroke: rgba(243, 247, 251, .09); }
 .ring__value {
   stroke: var(--accent); stroke-linecap: round;
   stroke-dasharray: 100; stroke-dashoffset: 100;
@@ -473,7 +473,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 .tile__frog { position: absolute; right: 6px; bottom: 4px; width: 54px; height: 54px; object-fit: contain; object-position: right bottom; pointer-events: none; }
 /* Места для устройств: занятые светятся */
 .tile__dots { display: flex; gap: 4px; margin-bottom: 5px; }
-.tile__dots u { width: 8px; height: 8px; border-radius: 50%; background: rgba(241, 244, 239, .14); }
+.tile__dots u { width: 8px; height: 8px; border-radius: 50%; background: rgba(243, 247, 251, .14); }
 .tile__dots u.is-on { background: var(--accent); }
 .balance {
   display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;
@@ -613,9 +613,9 @@ html[data-nav="back"]::view-transition-new(root) { animation: nav-from-left .44s
 .devices li.swipe { display: block; padding: 0; }
 .devices__row { padding: 12px 14px 12px 0; background: var(--bg-2); }
 .devices i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--bg-3); }
-.devices__free i { color: var(--accent); background: rgba(125, 235, 154, .1); }
+.devices__free i { color: var(--accent); background: rgba(107, 230, 188, .1); }
 .devices .devices__free b { font-weight: 500; color: var(--muted); }
-.devices .devices__free button { color: var(--accent); background: rgba(125, 235, 154, .12); }
+.devices .devices__free button { color: var(--accent); background: rgba(107, 230, 188, .12); }
 .devices li + li { border-top: 1px solid var(--line); }
 .devices b { display: block; font-weight: 600; }
 .devices small { font-size: 13px; color: var(--muted); }
@@ -862,14 +862,14 @@ button.notice { cursor: pointer; }
 .notice b { display: block; font-weight: 600; line-height: 1.25; }
 .notice span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
 .notice time { align-self: start; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.notice.is-new { box-shadow: inset 0 0 0 1.5px rgba(125, 235, 154, .5); }
+.notice.is-new { box-shadow: inset 0 0 0 1.5px rgba(107, 230, 188, .5); }
 .notice.is-new::before { content: ""; position: absolute; top: 12px; left: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg-2); }
 
 /* --- Загрузка */
 
 .sk {
   display: block; border-radius: 12px;
-  background: linear-gradient(90deg, rgba(241, 244, 239, .05) 25%, rgba(241, 244, 239, .1) 50%, rgba(241, 244, 239, .05) 75%);
+  background: linear-gradient(90deg, rgba(243, 247, 251, .05) 25%, rgba(243, 247, 251, .1) 50%, rgba(243, 247, 251, .05) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.3s linear infinite;
 }
@@ -918,7 +918,7 @@ button.notice { cursor: pointer; }
 .sheet.is-instant .preview { animation: none; }
 .sheet.is-open .sheet__backdrop { opacity: 1; }
 .sheet.is-open .sheet__panel { transform: translateY(0); }
-.sheet__grabber { display: block; width: 38px; height: 5px; margin: 0 auto 18px; border-radius: 3px; background: rgba(241, 244, 239, .22); }
+.sheet__grabber { display: block; width: 38px; height: 5px; margin: 0 auto 18px; border-radius: 3px; background: rgba(243, 247, 251, .22); }
 .sheet__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .sheet__title { font: 600 24px/1.1 var(--display); letter-spacing: -.03em; }
 .preview { margin-bottom: 18px; cursor: default; }
@@ -970,7 +970,7 @@ button.notice { cursor: pointer; }
 }
 .moment__flood {
   position: absolute; inset: 0;
-  background: radial-gradient(90% 60% at 50% 34%, rgba(125, 235, 154, .34), transparent 70%), linear-gradient(170deg, #17402c, #0b0f0c 74%);
+  background: radial-gradient(90% 60% at 50% 34%, rgba(107, 230, 188, .34), transparent 70%), linear-gradient(170deg, #102b3b, #07111d 74%);
   clip-path: circle(0% at 50% 34%);
 }
 .moment.is-on .moment__flood { animation: flood 1.1s var(--ease) forwards; }
@@ -1004,7 +1004,7 @@ button.notice { cursor: pointer; }
 .moment__ring .ring__label b.is-long { font-size: 32px; }
 .moment__ring .ring__label span { font-size: 12px; }
 .moment__title { position: relative; margin-top: 18px; font: 600 28px/1.1 var(--display); letter-spacing: -.03em; }
-.moment__note { position: relative; max-width: 24em; margin-top: 10px; color: rgba(241, 244, 239, .78); }
+.moment__note { position: relative; max-width: 24em; margin-top: 10px; color: rgba(243, 247, 251, .78); }
 .moment__actions { position: relative; width: 100%; max-width: 420px; margin-top: 26px; }
 .moment__title, .moment__note, .moment__actions { opacity: 0; }
 .moment.is-on .moment__title, .moment.is-on .moment__note, .moment.is-on .moment__actions { animation: moment-text .6s var(--ease) .35s forwards; }
@@ -1076,7 +1076,7 @@ button.notice { cursor: pointer; }
 .ask__box .ask__action { border-top: .5px solid var(--line); }
 .ask__action.is-danger { color: var(--danger); }
 .ask__cancel { font-weight: 600; color: var(--text); }
-.ask__action:active { background: rgba(241, 244, 239, .08); }
+.ask__action:active { background: rgba(243, 247, 251, .08); }
 .no-glass .ask__box, .no-glass .ask__cancel { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-3); }
 
 /* Подписка улетает на телевизор: значок телевизора сверху, в него улетает маленькая карта */
@@ -1099,7 +1099,7 @@ button.notice { cursor: pointer; }
 .tv-fly.is-done .tv-fly__check { transform: scale(1); }
 .tv-fly__card {
   position: fixed; z-index: 31; width: 120px; height: 76px; border-radius: 10px; pointer-events: none;
-  background: linear-gradient(155deg, #2a4a37, #13241b 58%, #0f1c15);
+  background: linear-gradient(155deg, #173b4b, #102b3b 58%, #0b1c2a);
   box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28), 0 14px 30px -10px rgba(0, 0, 0, .8);
 }
 .tv-fly__card.is-silver { background: linear-gradient(112deg, #a0a8af, #f6f8f9 35%, #adb5bb 60%, #f1f3f5 80%, #a3abb2); }
@@ -1128,7 +1128,7 @@ button.notice { cursor: pointer; }
 .peek.is-open .peek__menu { opacity: 1; transform: translateX(-50%); }
 .peek__menu button { display: block; width: 100%; padding: 14px 16px; border: 0; background: none; cursor: pointer; font-size: 16px; text-align: left; color: var(--text); }
 .peek__menu button + button { border-top: .5px solid var(--line); }
-.peek__menu button:active { background: rgba(241, 244, 239, .08); }
+.peek__menu button:active { background: rgba(243, 247, 251, .08); }
 .peek__menu button.is-danger { color: var(--danger); }
 
 /* Главная: карта при прокрутке уходит в стеклянную капсулу сверху — «27 дней», как мини-плеер */
@@ -1139,7 +1139,7 @@ button.notice { cursor: pointer; }
   transform: translate(-50%, -10px) scale(.86);
 }
 .navbar.is-capsule.is-on { transform: translate(-50%, 0); pointer-events: auto; }
-.navbar__card { flex: none; width: 30px; height: 19px; border-radius: 5px; background: linear-gradient(155deg, #2a4a37, #13241b 58%, #0f1c15); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28); }
+.navbar__card { flex: none; width: 30px; height: 19px; border-radius: 5px; background: linear-gradient(155deg, #173b4b, #102b3b 58%, #0b1c2a); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28); }
 .navbar__card.is-silver { background: linear-gradient(112deg, #a0a8af, #f6f8f9 35%, #adb5bb 60%, #f1f3f5 80%, #a3abb2); }
 .navbar__card.is-gold { background: linear-gradient(112deg, #ab8c50, #faf0d2 35%, #ba9c5e 60%, #f6eac6 80%, #ad8e52); }
 .navbar__card.is-off { background: #2a302c; }
@@ -1150,7 +1150,7 @@ button.notice { cursor: pointer; }
 .glow { position: fixed; z-index: 24; inset: 0; pointer-events: none; filter: blur(10px); }
 .glow::before {
   content: ""; position: absolute; inset: 0; padding: 8px;
-  background: conic-gradient(from var(--glow-turn), #7deb9a, #78beff, #ffa0dc, #ffc266, #7deb9a);
+  background: conic-gradient(from var(--glow-turn), #6be6bc, #78beff, #ffa0dc, #ffc266, #6be6bc);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   animation: glow-turn 5s linear infinite;
