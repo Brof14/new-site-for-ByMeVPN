@@ -74,12 +74,19 @@
 
   // --- Шаги входа. Адрес страницы меняется вместе с шагом: «Назад» браузера возвращает на прошлый
 
-  // Кабинет живёт под префиксом /my: пути приложения — /my/, /my/connect, /my/pay и т.д.
-  const BASE = "/my";
-  const HOME = "/my/";
-  const PATHS = { login: "/my/login", register: "/my/register", forgot: "/my/forgot", telegram: "/my/telegram", reset: "/my/reset" };
-  const STEP_OF_PATH = { "/": "login", "/my/": "login", "/my": "login", "/my/login": "login", "/my/register": "register", "/my/forgot": "forgot", "/my/telegram": "telegram", "/my/reset": "reset" };
-  // Корневая страница: и главная сайта («/»), и корень кабинета («/my/», «/my»)
+  // Один кабинет работает и как /my/ на основном домене, и как корень my.<домен>.
+  const ON_MY_SUBDOMAIN = location.hostname.startsWith("my.");
+  const BASE = ON_MY_SUBDOMAIN ? "" : "/my";
+  const HOME = `${BASE}/`;
+  const pagePath = (page = "") => page ? `${BASE}/${page}` : HOME;
+  const normalizePath = (path) => {
+    if (!ON_MY_SUBDOMAIN) return path;
+    if (path === "/my" || path === HOME) return "/";
+    return path.startsWith("/my/") ? path.slice(3) : path;
+  };
+  const PATHS = { login: pagePath("login"), register: pagePath("register"), forgot: pagePath("forgot"), telegram: pagePath("telegram"), reset: pagePath("reset") };
+  const STEP_OF_PATH = { "/": "login", [HOME]: "login", [BASE || "/"]: "login", [PATHS.login]: "login", [PATHS.register]: "register", [PATHS.forgot]: "forgot", [PATHS.telegram]: "telegram", [PATHS.reset]: "reset" };
+  // Корень кабинета зависит от хоста: / на my.<домен> и /my/ на основном домене.
   const isRootPath = (pathname = location.pathname) => pathname === "/" || pathname === HOME || pathname === BASE;
   const account = $('[data-form="account"]');
   const state = { mode: "login", email: "", password: "", tgUntil: 0, tgBusy: false };
@@ -323,8 +330,8 @@
 
   const reset = $('[data-form="reset"]');
   // Токен — после #: эта часть адреса не уходит на сервер и в журналы. Сразу убираем его из адреса
-  const resetToken = location.pathname === "/my/reset" ? location.hash.slice(1) : "";
-  if (resetToken) history.replaceState({ step: "reset" }, "", "/my/reset");
+  const resetToken = normalizePath(location.pathname) === PATHS.reset ? location.hash.slice(1) : "";
+  if (resetToken) history.replaceState({ step: "reset" }, "", PATHS.reset);
 
   reset.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -391,7 +398,10 @@
 
   const AUTH_PATHS = new Set(Object.values(PATHS));
   const PAGE_OF_PATH = {
-    "/": "home", "/my/": "home", "/my": "home", "/my/connect": "connect", "/my/pay": "pay", "/my/friends": "friends", "/my/gifts": "gifts", "/my/gift": "gift", "/my/profile": "profile",
+    [HOME]: "home", [BASE || "/"]: "home",
+    [pagePath("connect")]: "connect", [pagePath("pay")]: "pay",
+    [pagePath("friends")]: "friends", [pagePath("gifts")]: "gifts",
+    [pagePath("gift")]: "gift", [pagePath("profile")]: "profile",
   };
   const SOON = {};
   const me = { profile: null, data: null, os: null, qr: null, devices: null };
@@ -440,9 +450,10 @@
     screen("home");
     const pendingGift = memo(GIFT_KEY);
     if (pendingGift && (AUTH_PATHS.has(location.pathname) || isRootPath())) {
-      history.replaceState({}, "", `/my/gift#${pendingGift}`);
+      history.replaceState({}, "", `${pagePath("gift")}#${pendingGift}`);
     }
-    const path = AUTH_PATHS.has(location.pathname) ? HOME : location.pathname;
+    const currentPath = normalizePath(location.pathname);
+    const path = AUTH_PATHS.has(currentPath) ? HOME : currentPath;
     route(path, { replace: true });
     watchPayment();
   }
@@ -461,12 +472,14 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   function navigate(path) {
-    const [pathname, hash] = path.split("#");
+    const [rawPathname, hash] = path.split("#");
+    const pathname = normalizePath(rawPathname);
     if (pathname !== location.pathname || (hash || "") !== location.hash.slice(1)) history.pushState({}, "", path);
     route(pathname, { hash });
   }
 
   function route(pathname, { replace = false, hash = location.hash.slice(1), back = false } = {}) {
+    pathname = normalizePath(pathname);
     const page = PAGE_OF_PATH[pathname] || "home";
     const same = page === shownPage;
     if (shownPage && !same) scrolls.set(shownPage, window.scrollY);
@@ -546,7 +559,7 @@
 
   function renderMe() {
     const { email, telegram } = me.profile;
-    meButton.textContent = (email || "L").slice(0, 1).toUpperCase();
+    meButton.textContent = (email || "B").slice(0, 1).toUpperCase();
     $("[data-me-who]").textContent = email ? email : telegram ? "Вход через Telegram" : "";
     $("[data-balance]").textContent = me.data.balance_kop > 0 ? rub(me.data.balance_kop) : "";
   }
@@ -602,8 +615,8 @@
         ? `Пробный период до ${dayMonth(sub.expire_at)}. Выберите срок, чтобы доступ не прервался.`
         : `${sub.last_plan ? `Подписка на ${sub.last_plan.title.toLowerCase()}, до` : "Подписка до"} ${dayMonth(sub.expire_at)}. Продлите заранее — дни добавятся к оставшимся.`;
       actions.replaceChildren(
-        actionButton(trial ? `Выбрать срок от ${data.month_rub} ₽` : `Продлить за ${price.toLocaleString("ru-RU")} ₽`, { href: "/my/pay" }),
-        actionButton("Подключить устройство", { href: "/my/connect", ghost: true }),
+        actionButton(trial ? `Выбрать срок от ${data.month_rub} ₽` : `Продлить за ${price.toLocaleString("ru-RU")} ₽`, { href: pagePath("pay") }),
+        actionButton("Подключить устройство", { href: pagePath("connect"), ghost: true }),
       );
     } else if (sub) {
       title.textContent = "Вернуть доступ";
@@ -725,7 +738,7 @@
       return tab;
     }));
     const tv = me.os === "tv";
-    const stores = window.LargoStores && window.LargoStores.forPlatform(tv ? "android" : me.os);
+    const stores = window.ByMeStores && window.LargoStores.forPlatform(tv ? "android" : me.os);
     $("[data-install-note]").textContent = tv
       ? "Установите Happ на телевизор из магазина приложений или файлом .apk."
       : "Бесплатное приложение, через которое работает подписка.";
@@ -1146,7 +1159,7 @@
     }
   }
 
-  const siteInvite = () => `${location.origin}/my/register?ref=${encodeURIComponent((friends.data.link.match(/ref_(.+)$/) || [])[1] || "")}`;
+  const siteInvite = () => `${location.origin}${pagePath("register")}?ref=${encodeURIComponent((friends.data.link.match(/ref_(.+)$/) || [])[1] || "")}`;
 
   async function renderFriends() {
     try {
@@ -1261,7 +1274,7 @@
       const about = el("div");
       about.append(el("p", {}, `Подписка на ${item.title.toLowerCase()}`));
       if (item.message) about.append(el("small", { class: "quiet" }, `«${item.message}»`));
-      const site = `${location.origin}/my/gift#${item.code}`;
+      const site = `${location.origin}${pagePath("gift")}#${item.code}`;
       const buttons = el("div", { class: "tile__btns" });
       const send = el("button", { class: "btn btn--small", type: "button" }, "Отправить");
       send.addEventListener("click", () => share(site, "Дарю тебе подписку ByMeVPN! Открой подарок:"));
@@ -1351,7 +1364,7 @@
     error.textContent = "";
     button.hidden = true;
     memo(GIFT_KEY, null); // Подарок показан — после следующего входа сюда больше не ведём
-    if (!code) return navigate("/my/gifts#redeem");
+    if (!code) return navigate(`${pagePath("gifts")}#redeem`);
     try {
       const [card, tariffs] = await Promise.all([api(`/api/gift/${encodeURIComponent(code)}`), pay.tariffs ? pay.tariffs : api("/api/tariffs")]);
       pay.tariffs = tariffs;
@@ -1721,7 +1734,7 @@
   (async () => {
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) memo(REF_KEY, ref);
-    if (location.pathname === "/my/gift" && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
+    if (normalizePath(location.pathname) === pagePath("gift") && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
     if (resetToken) return step("reset", { push: false });
     try {
       await enter();
