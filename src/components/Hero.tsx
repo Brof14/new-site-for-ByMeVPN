@@ -8,7 +8,7 @@ interface HeroProps {
 const PHONE_SCREENS = [
   {
     src: '/img/bymevpn-app-home.svg?v=1',
-    alt: 'Главный экран приложения ByMeVPN: золотая карта подписки',
+    alt: 'Главный экран ByMeVPN в фирменных navy, blue и cyan цветах',
     eager: true,
   },
   {
