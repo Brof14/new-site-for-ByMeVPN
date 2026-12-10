@@ -5,7 +5,7 @@
 (() => {
   "use strict";
 
-  const shell = window.LargoShell;
+  const shell = window.ByMeShell;
   if (!shell || shell.mode !== "demo") return;
 
   const BOT = "https://t.me/ByMeVPNbot?start=site";
