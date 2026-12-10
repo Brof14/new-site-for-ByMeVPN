@@ -36,7 +36,7 @@ function subAppsPlugin(): Plugin {
     }
 
     // Совместимость с основным доменом: /my/* и /app/*.
-    for (const prefix of ['/my', '/app']) {
+    for (const prefix of ['/my']) {
       if (path === prefix || path.startsWith(`${prefix}/`)) {
         if (path !== prefix && exists(path)) return null;
         return `${prefix}/index.html${query}`;
@@ -64,7 +64,7 @@ function subAppsPlugin(): Plugin {
   };
 }
 
-const BYMEVPN_HOSTS = (env.BYMEVPN_ALLOWED_HOSTS || 'bymevpn.duckdns.org')
+const BYMEVPN_HOSTS = (env.BYMEVPN_ALLOWED_HOSTS || 'bymevpn.duckdns.org,my.bymevpn.duckdns.org,app.bymevpn.duckdns.org')
   .split(',')
   .map((host) => host.trim().toLowerCase())
   .filter(Boolean);
