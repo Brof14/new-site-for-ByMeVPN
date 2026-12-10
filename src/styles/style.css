@@ -76,7 +76,9 @@
   --text: #f3f7fb;
   --muted: #a9b9c8;
   --line: rgba(243, 247, 251, .12);
-  --accent: #6be6bc;
+  --accent: #27d5e8;
+  --brand-blue: #158fff;
+  --brand-mint: #6be6bc;
 
   --display: "Unbounded", system-ui, sans-serif;
   --sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -142,10 +144,10 @@ h3 { font: 600 18px/1.3 var(--sans); }
   display: inline-flex; align-items: center; justify-content: center;
   height: 56px; padding: 0 28px; border-radius: 999px;
   font: 600 16px/1 var(--sans); white-space: nowrap; text-decoration: none;
-  color: var(--bg); background: var(--accent);
+  color: #061521; background: linear-gradient(110deg, #158fff 0%, #27d5e8 52%, #6be6bc 100%);
   transition: transform .6s var(--spring), background-color .3s;
 }
-.btn:hover { background: #91f0d0; transform: translateY(-2px); }
+.btn:hover { filter: brightness(1.08) saturate(1.05); transform: translateY(-2px); box-shadow: 0 12px 32px -18px rgba(39, 213, 232, .65); }
 /* Нажатие быстрое, а отпускание пружинит обратно */
 .btn:active { transform: scale(.97); transition-duration: .1s; }
 .btn--small { height: 40px; padding: 0 18px; font-size: 14px; }
@@ -632,7 +634,7 @@ h3 { font: 600 18px/1.3 var(--sans); }
 .tier__card, .tier__back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .tier__back {
   position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 16px 18px; overflow: hidden; border-radius: 22px; text-align: left;
-  background: linear-gradient(150deg, #112d2b, #0c1a28 72%);
+  background: radial-gradient(100% 120% at 100% 0%, rgba(39, 213, 232, .18), transparent 58%), linear-gradient(145deg, #153b52, #10283b 58%, #0b1928 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
   transform: rotateY(180deg) translateZ(.5px); /* Ближе к зрителю: Safari не прячет слои на отвёрнутой стороне */
 }
@@ -645,7 +647,7 @@ h3 { font: 600 18px/1.3 var(--sans); }
 }
 .tier__face {
   position: absolute; inset: 0; opacity: 0; transition: opacity .6s;
-  background: radial-gradient(120% 90% at 100% 0%, rgba(107, 230, 188, .24), transparent 62%), linear-gradient(150deg, #112d2b, #0c1a28 72%);
+  background: radial-gradient(120% 90% at 100% 0%, rgba(107, 230, 188, .24), transparent 62%), radial-gradient(100% 120% at 100% 0%, rgba(39, 213, 232, .18), transparent 58%), linear-gradient(145deg, #153b52, #10283b 58%, #0b1928 100%);
 }
 .tier__card.is-green .tier__face:first-child, .tier__card.is-silver .tier__face--silver, .tier__card.is-gold .tier__face--gold { opacity: 1; }
 /* Металл, как в приложении: светлая поверхность, широкие полосы света и тёмная гравировка */
@@ -681,7 +683,7 @@ h3 { font: 600 18px/1.3 var(--sans); }
 .giftcards__lead { max-width: 30em; margin: 18px auto 0; font-size: 17px; color: var(--muted); }
 .fan { position: relative; height: clamp(250px, 76vw, 330px); margin-top: 28px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fcard {
-  --card: linear-gradient(135deg, #14765d, #0b2928 58%, #20a982);
+  --card: radial-gradient(90% 120% at 100% 0%, rgba(107, 230, 188, .3), transparent 58%), linear-gradient(135deg, #158fff 0%, #123a58 46%, #0b1c2d 100%);
   position: absolute; left: 50%; bottom: 0; text-align: left; color: #fff;
   width: clamp(220px, 64vw, 300px); aspect-ratio: 1.586; margin-left: calc(clamp(220px, 64vw, 300px) / -2);
   border-radius: 18px; outline: 0; perspective: 1000px;
