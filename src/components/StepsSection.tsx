@@ -222,10 +222,8 @@ export function StepsSection({ frogSrc }: StepsSectionProps) {
               {links.map((item) => {
                 const href =
                   item.isWinApp && winArm64
-                    ? '/windows/ByMeVPN-Setup-arm64.exe'
-                    : item.href.startsWith('/')
-                      ? `https://bymevpn.duckdns.org${item.href}`
-                      : item.href;
+                    ? 'https://github.com/Brof14/ByMeVPN-app-windows/releases/latest'
+                    : item.href;
                 const note =
                   item.isWinApp && winArm64 ? 'Наше приложение, Windows на\u00a0ARM' : item.note;
                 return (
