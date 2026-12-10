@@ -44,6 +44,7 @@
   const WEB_API = "/api/v1/web";
   const CHECKOUT_REQUEST_KEY = "bymevpn-web:checkout-request";
   let refreshInFlight = null;
+  let volatileCheckoutRequest = null;
 
   function resolveApiPath(path, body) {
     if (path === "/api/web/login") {
@@ -91,10 +92,11 @@
     if (path === "/api/checkout" && body) {
       const provider = body.method === "crypto" ? "crypto" : "yookassa";
       const requestKey = `${body.code}|${body.devices || 2}|${provider}`;
-      let saved = memo(CHECKOUT_REQUEST_KEY);
+      let saved = memo(CHECKOUT_REQUEST_KEY) || volatileCheckoutRequest;
       if (!saved || saved.key !== requestKey) {
         const requestId = `web_${crypto.randomUUID().replace(/-/g, "")}`;
         saved = { key: requestKey, request_id: requestId };
+        volatileCheckoutRequest = saved;
         memo(CHECKOUT_REQUEST_KEY, saved);
       }
       payload = {
@@ -1131,6 +1133,7 @@
     if ((me.data.paid_count || 0) > saved.paid) {
       memo(PAY_KEY, null);
       memo(CHECKOUT_REQUEST_KEY, null);
+      volatileCheckoutRequest = null;
       pay.tariffs = null;
       await celebrate(saved.kind || "plan", saved.before || null, false, saved.rub, "Оплата получена");
       return;
