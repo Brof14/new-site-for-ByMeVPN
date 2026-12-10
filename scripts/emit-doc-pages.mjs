@@ -12,17 +12,17 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
-const origin = 'https://largovpn.info';
+const origin = '';
 
 const pages = {
   'terms.html': {
-    title: 'Пользовательское соглашение — LargoVPN',
-    description: 'Условия использования LargoVPN: подписка, оплата, возврат и поддержка.',
+    title: 'Пользовательское соглашение — ByMeVPN',
+    description: 'Условия использования ByMeVPN: подписка, оплата, возврат и поддержка.',
     url: `${origin}/terms.html`,
   },
   'privacy.html': {
-    title: 'Политика конфиденциальности — LargoVPN',
-    description: 'Какие данные LargoVPN получает, зачем и как их защищаем.',
+    title: 'Политика конфиденциальности — ByMeVPN',
+    description: 'Какие данные ByMeVPN получает, зачем и как их защищаем.',
     url: `${origin}/privacy.html`,
   },
 };
