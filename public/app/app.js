@@ -305,7 +305,7 @@
   const startView = params.get("open") || tg.initDataUnsafe.start_param;
   const state = {
     me: null, tariffs: null, tariffsLoad: null, checkout: null, qr: null, payUntil: 0,
-    gifts: 0, giftDesign: window.largoHoliday ? "newyear" : "largo", giftTerm: "m3", opening: null, sharing: null, scrollGifts: false,
+    gifts: 0, giftDesign: window.bymeHoliday ? "newyear" : "largo", giftTerm: "m3", opening: null, sharing: null, scrollGifts: false,
     moment: false, momentThen: null, watchUntil: 0, canAddHome: false,
     shownBalance: 0, shownGift: 0, lastNotice: 0, live: null, receipt: false, stale: false, inviteQr: null,
     // Кнопка «Попробовать бесплатно» в боте: включить пробный период сразу
@@ -684,7 +684,8 @@
     const peek = $("[data-gift-peek]");
     peek.hidden = !count;
     if (!count) return;
-    peek.className = `gift-peek gcard--${ALL_DESIGNS[gifts[0].design] ? gifts[0].design : "largo"}`;
+    const design = ALL_DESIGNS[gifts[0].design] ? gifts[0].design : "largo";
+    peek.className = `gift-peek gcard--${design === "largo" ? "byme" : design}`;
     peek.firstElementChild.textContent = count > 1 ? `${count} ${plural(count, "карта ждёт", "карты ждут", "карт ждут")}` : `Карта на ${gifts[0].title}`;
   }
   $("[data-gift-peek]").addEventListener("click", (event) => {
@@ -761,7 +762,7 @@
     if (frog.dataset.name === name) return;
     frog.dataset.name = name;
     // Новый год (holiday.js): у обычной лягушки праздничная поза недели. Грустная и спящая остаются
-    const holiday = name === "play" && window.largoHoliday;
+    const holiday = name === "play" && window.bymeHoliday;
     if (holiday) {
       frog.src = holiday.frog;
       return;
@@ -2074,7 +2075,7 @@
     thanks: ["Спасибо", "frog-wave"],
     friend: ["Просто так", "frog-pipe"],
   };
-  const DESIGNS = Object.fromEntries(Object.entries(ALL_DESIGNS).filter(([name]) => name !== "newyear" || window.largoHoliday));
+  const DESIGNS = Object.fromEntries(Object.entries(ALL_DESIGNS).filter(([name]) => name !== "newyear" || window.bymeHoliday));
 
   // Карта в виде банковской. Если есть пожелание, оно на обороте: нажатие переворачивает карту
   function giftCard(design, term, message) {
