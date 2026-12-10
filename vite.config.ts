@@ -63,6 +63,14 @@ function subAppsPlugin(): Plugin {
   };
 }
 
+const BYMEVPN_HOSTS = [
+  'bymevpn.duckdns.org',
+  'my.bymevpn.duckdns.org',
+  'app.bymevpn.duckdns.org',
+];
+
 export default defineConfig({
   plugins: [react(), subAppsPlugin(), mockApiPlugin()],
+  server: { allowedHosts: BYMEVPN_HOSTS },
+  preview: { allowedHosts: BYMEVPN_HOSTS },
 });
