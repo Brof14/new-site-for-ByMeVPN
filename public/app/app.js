@@ -7,7 +7,7 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const $ = (sel, root = document) => root.querySelector(sel);
   const BG = "#07111d";
-  const ACCENT = "#6be6bc";
+  const ACCENT = "#27d5e8";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function show(name) {
@@ -2403,7 +2403,7 @@
     metal.addColorStop(1, "#98a3ab");
     ctx.fillStyle = metal;
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "rgba(11, 15, 12, .72)";
+    ctx.fillStyle = "rgba(7, 17, 29, .74)";
     ctx.font = "600 14px Onest, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
