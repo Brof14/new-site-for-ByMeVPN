@@ -31,12 +31,20 @@ function request(path, host = '127.0.0.1') {
       let body = '';
       response.setEncoding('utf8');
       response.on('data', (chunk) => { body += chunk; });
-      response.on('end', () => resolve({ status: response.statusCode, body }));
+      response.on('end', () => resolve({
+        status: response.statusCode,
+        contentType: response.headers['content-type'] || '',
+        body,
+      }));
     });
     req.on('error', reject);
     req.end();
   });
 }
+
+const assertOk = (response, label) => {
+  assert.equal(response.status, 200, `${label}: expected HTTP 200, received ${response.status}`);
+};
 
 try {
   let ready = false;
@@ -55,22 +63,51 @@ try {
   }
   assert.ok(ready, 'Vite preview did not start');
 
-  const [main, cabinetRoot, cabinetRoute, appRoot] = await Promise.all([
-    request('/', 'bymevpn.duckdns.org'),
-    request('/', 'my.bymevpn.duckdns.org'),
-    request('/connect', 'my.bymevpn.duckdns.org'),
-    request('/', 'app.bymevpn.duckdns.org'),
-  ]);
+  const cases = [
+    ['main', '/', 'bymevpn.duckdns.org', /ByMeVPN — VPN в Telegram/],
+    ['cabinet root on main host', '/my/', 'bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet root without trailing slash', '/my', 'bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet connect route on main host', '/my/connect', 'bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet profile route on main host', '/my/profile', 'bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet pay route on main host', '/my/pay', 'bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet root on my. host', '/', 'my.bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet connect route on my. host', '/connect', 'my.bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet profile route on my. host', '/profile', 'my.bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['cabinet pay route on my. host', '/pay', 'my.bymevpn.duckdns.org', /ByMeVPN — личный кабинет/],
+    ['Mini App root on app. host', '/', 'app.bymevpn.duckdns.org', /<title>ByMeVPN<\/title>/],
+  ];
 
-  for (const response of [main, cabinetRoot, cabinetRoute, appRoot]) {
-    assert.equal(response.status, 200);
+  for (const [label, path, host, expected] of cases) {
+    const response = await request(path, host);
+    assertOk(response, label);
+    assert.match(response.body, expected, `${label}: unexpected document`);
   }
-  assert.match(main.body, /ByMeVPN — VPN в Telegram/);
-  assert.match(cabinetRoot.body, /ByMeVPN — личный кабинет/);
-  assert.match(cabinetRoute.body, /ByMeVPN — личный кабинет/);
-  assert.match(appRoot.body, /<title>ByMeVPN<\/title>/);
 
-  console.log('Preview smoke test passed: main domain, my. root, my. deep route, app. root.');
+  const assets = [
+    ['/my/app.css', 'my.bymevpn.duckdns.org', /--brand-mint/],
+    ['/my/app.js', 'my.bymevpn.duckdns.org', /Личный кабинет ByMeVPN/],
+    ['/my/stores.js', 'my.bymevpn.duckdns.org', /ByMeStores/],
+    ['/app/app.css', 'app.bymevpn.duckdns.org', /--brand-mint/],
+    ['/app/app.js', 'app.bymevpn.duckdns.org', /ByMeVPN/],
+    ['/app/stores.js', 'app.bymevpn.duckdns.org', /ByMeStores/],
+  ];
+
+  for (const [path, host, expected] of assets) {
+    const response = await request(path, host);
+    assertOk(response, `asset ${host}${path}`);
+    assert.match(response.body, expected, `asset ${host}${path}: wrong content`);
+  }
+
+  const logo = await request('/img/bymevpn-logo.png', 'my.bymevpn.duckdns.org');
+  assertOk(logo, 'shared logo on my. host');
+  assert.match(logo.contentType, /image\/png/, 'shared logo must be served as PNG');
+
+  const mainAppPath = await request('/app/', 'bymevpn.duckdns.org');
+  assertOk(mainAppPath, 'main host /app/ remains on the main-site fallback');
+  assert.match(mainAppPath.body, /ByMeVPN — VPN в Telegram/);
+  assert.doesNotMatch(mainAppPath.body, /<title>ByMeVPN<\/title>/);
+
+  console.log('Preview smoke test passed: main site, cabinet routes on both host modes, Mini App host, static assets and reserved main-host /app/.');
 } finally {
   server.kill('SIGTERM');
 }
