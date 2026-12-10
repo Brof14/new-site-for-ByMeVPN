@@ -47,11 +47,8 @@
   let volatileCheckoutRequest = null;
 
   function resolveApiPath(path, body) {
-    if (path === "/api/web/login") {
-      return body === undefined
-        ? `${WEB_API}/auth/telegram/check-session?token=${encodeURIComponent(state.tgToken || "")}`
-        : `${WEB_API}/auth/telegram/create-session`;
-    }
+    if (path === "/api/web/login") return `${WEB_API}/auth/telegram/create-session`;
+    if (path === "/api/web/login/check") return `${WEB_API}/auth/telegram/check-session`;
     if (path === "/api/web/logout") return `${WEB_API}/auth/logout`;
     if (path === "/api/auth/login") return `${WEB_API}/auth/login`;
     if (path === "/api/auth/register") return `${WEB_API}/auth/register`;
@@ -455,7 +452,7 @@
     if (tgStep.hidden || $('[data-screen="auth"]').hidden || state.tgBusy || document.visibilityState !== "visible") return;
     if (Date.now() > state.tgUntil) return startTelegram(); // ссылка живёт 10 минут
     try {
-      const { status } = await api("/api/web/login");
+      const { status } = await api("/api/web/login/check", { token: state.tgToken });
       if (status === "authenticated") await enter();
       else if (status === "expired") await startTelegram();
     } catch (_) {
