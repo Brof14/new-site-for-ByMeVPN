@@ -12,7 +12,13 @@ const server = spawn(process.execPath, [
   '--port',
   String(port),
   '--strictPort',
-], { stdio: 'ignore' });
+], {
+  stdio: 'ignore',
+  env: {
+    ...process.env,
+    BYMEVPN_ALLOWED_HOSTS: 'bymevpn.duckdns.org,my.bymevpn.duckdns.org,app.bymevpn.duckdns.org',
+  },
+});
 
 function request(path, host = '127.0.0.1') {
   return new Promise((resolve, reject) => {
