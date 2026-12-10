@@ -66,7 +66,7 @@ export function App() {
 
   useEffect(() => {
     if (isHome) {
-      document.title = 'LargoVPN — VPN в Telegram';
+      document.title = 'ByMeVPN — VPN в Telegram';
     }
   }, [isHome]);
 
