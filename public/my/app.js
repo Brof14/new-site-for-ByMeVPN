@@ -658,7 +658,7 @@
     const chip = $("[data-chip]");
     const days = $("[data-days]");
     const active = sub && sub.status === "active";
-    const trial = active && !sub.last_plan && sub.period_days <= 3;
+    const trial = active && sub.is_trial === true;
     card.classList.remove("is-silver", "is-gold", "is-off");
     if (active && sub.tier !== "green") card.classList.add(`is-${sub.tier}`);
     if (!active) card.classList.add("is-off");
