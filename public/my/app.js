@@ -62,11 +62,16 @@
     if (path === "/api/quote") return `${WEB_API}/quote`;
     if (path === "/api/checkout") return `${WEB_API}/payment/create`;
     if (path === "/api/payments") return `${WEB_API}/payment/history`;
+    if (path === "/api/gifts") return `${WEB_API}/gifts`;
     if (path === "/api/partner") return `${WEB_API}/partner`;
     if (path === "/api/trial") return `${WEB_API}/subscription/trial`;
     if (path === "/api/connection") return `${WEB_API}/connection`;
     const unlink = path.match(/^\/api\/devices\/([^/]+)\/unlink$/);
     if (unlink) return `${WEB_API}/devices/${unlink[1]}/unlink`;
+    const giftRedeem = path.match(/^\/api\/gift\/([^/]+)\/redeem$/);
+    if (giftRedeem) return `${WEB_API}/gift/${giftRedeem[1]}/redeem`;
+    const giftOpen = path.match(/^\/api\/gift\/([^/]+)$/);
+    if (giftOpen) return `${WEB_API}/gift/${giftOpen[1]}`;
     return path;
   }
 
@@ -103,6 +108,10 @@
         provider,
         request_id: saved.request_id,
       };
+      if (body.code.startsWith("gift:")) {
+        payload.design = body.design;
+        payload.message = body.message || "";
+      }
     }
 
     let response;
@@ -561,11 +570,6 @@
   function route(pathname, { replace = false, hash = location.hash.slice(1), back = false } = {}) {
     pathname = normalizePath(pathname);
     let page = PAGE_OF_PATH[pathname] || "home";
-    if (page === "gifts" || page === "gift") {
-      page = "home";
-      pathname = HOME;
-      history.replaceState({}, "", HOME);
-    }
     const same = page === shownPage;
     if (shownPage && !same) scrolls.set(shownPage, window.scrollY);
     if (replace) history.replaceState({}, "", (PAGE_OF_PATH[pathname] ? pathname : HOME) + (hash ? `#${hash}` : ""));
@@ -1075,8 +1079,8 @@
     const discount = $("[data-discount]");
     discount.hidden = !(item.kind === "plan" && data.discount > 0);
     discount.textContent = `Скидка ${data.discount}% по промокоду уже в цене`;
-    // Два способа оплаты, человек выбирает сам: Platega — основной, RollyPay — второй. На кнопке —
-    // сколько он заплатит вместе с комиссией платёжки; пока сервер не посчитал, платить нельзя
+    // Основная оплата — ЮKassa, как в Telegram-боте. На кнопке — сумма с комиссией,
+    // которую считает сервер; пока расчёт не пришёл, платить нельзя.
     const total = (method) => (quote && quote.pay[method] ? rub(quote.pay[method].total_kop) : "…");
     const main = $('[data-pay="yookassa"]');
     main.textContent = `YooKassa · ${total("yookassa")}`;
@@ -1145,6 +1149,9 @@
   async function watchPayment() {
     const saved = memo(PAY_KEY);
     if (!saved || Date.now() > saved.until) return memo(PAY_KEY, null);
+    // Подарок не повышает paid_count: его статус подтверждает вебхук, а
+    // страница «Подарки» сама перечитывает список после возврата с оплаты.
+    if (saved.kind === "gift") return memo(PAY_KEY, null);
     if ((me.data.paid_count || 0) > saved.paid) {
       memo(PAY_KEY, null);
       memo(CHECKOUT_REQUEST_KEY, null);
@@ -1160,8 +1167,10 @@
     }, 5000);
   }
 
+  // Промокоды в веб-кабинете пока не поддерживаются сервером — убираем
+  // весь блок, а не оставляем пустой заголовок «Промокод».
   const promoForm = $("[data-promo-form]");
-  promoForm.hidden = true;
+  promoForm.closest(".block")?.remove();
   promoForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = promoForm.elements.code;
@@ -1297,7 +1306,9 @@
     giftItem.code = `gift:${gift.term}`;
     return giftItem;
   }, () => renderGiftPay());
-  const cardImage = (design, term) => `/img/cards/${design === "largo" ? "byme" : design}-${["m1", "m3", "m6", "m12"].includes(term) ? term : "m3"}.svg`;
+  // В каталоге сроки называются month/m3/m6/m12, а файлы карт — m1/m3/m6/m12.
+  const cardTerm = (term) => (term === "month" || term === "1m" ? "m1" : ["m3", "m6", "m12"].includes(term) ? term : "m3");
+  const cardImage = (design, term) => `/img/cards/${design === "largo" ? "byme" : design}-${cardTerm(term)}.svg`;
 
   async function renderGifts() {
     try {
@@ -1325,7 +1336,21 @@
     }));
     $("[data-gift-preview]").src = cardImage(gift.design, gift.term);
     renderGiftPay();
+    clearTimeout(loadMyGifts.timer);
     loadMyGifts();
+    // Вернулись со страницы ЮKassa: подтверждение приходит вебхуком, поэтому
+    // несколько раз перечитываем список, пока подарок не станет оплаченным.
+    if (new URLSearchParams(location.search).get("paid") === "1") {
+      let attempts = 0;
+      const tick = async () => {
+        gift.items = null;
+        await loadMyGifts();
+        const pending = (gift.items || []).some((item) => item.status === "pending");
+        if (pending && ++attempts < 8) loadMyGifts.timer = setTimeout(tick, 3000);
+        else history.replaceState(null, "", location.pathname + location.hash);
+      };
+      loadMyGifts.timer = setTimeout(tick, 2500);
+    }
   }
 
   // Итог подарка: срок, на сколько устройств карта, расчёт и кнопки с суммой вместе с комиссией
@@ -1337,14 +1362,10 @@
     $("[data-gift-sum]").textContent = `${sum.toLocaleString("ru-RU")} ₽`;
     $("[data-gift-what]").textContent = `Подарочная карта на ${plan.title.toLowerCase()}`;
     const total = (method) => (quote && quote.pay[method] ? rub(quote.pay[method].total_kop) : "…");
-    const main = $('[data-gift-pay="platega"]');
-    main.textContent = `Platega — основной · ${total("platega")}`;
-    main.hidden = !pay.tariffs.methods.platega;
+    const main = $('[data-gift-pay="yookassa"]');
+    main.textContent = `ЮKassa · ${total("yookassa")}`;
+    main.hidden = !pay.tariffs.methods.yookassa;
     main.disabled = !quote;
-    const second = $('[data-gift-pay="rollypay"]');
-    second.textContent = `RollyPay · ${total("rollypay")}`;
-    second.hidden = !pay.tariffs.methods.rollypay;
-    second.disabled = !quote;
     const balance = $('[data-gift-pay="balance"]');
     balance.hidden = pay.tariffs.balance_kop < sum * 100;
     balance.disabled = !quote;
@@ -1366,11 +1387,18 @@
       const about = el("div");
       about.append(el("p", {}, `Подписка на ${item.title.toLowerCase()}`));
       if (item.message) about.append(el("small", { class: "quiet" }, `«${item.message}»`));
+      if (item.status === "pending") {
+        about.append(el("small", { class: "quiet" }, "Ожидает подтверждения оплаты"));
+      } else if (item.status === "redeemed") {
+        about.append(el("small", { class: "quiet" }, "Подарок уже активирован"));
+      }
       const site = `${location.origin}${pagePath("gift")}#${item.code}`;
       const buttons = el("div", { class: "tile__btns" });
       const send = el("button", { class: "btn btn--small", type: "button" }, "Отправить");
+      send.disabled = item.status !== "active";
       send.addEventListener("click", () => share(site, "Дарю тебе подписку ByMeVPN! Открой подарок:"));
       const tg = el("button", { class: "btn btn--small btn--ghost", type: "button" }, "Ссылка для Telegram");
+      tg.disabled = item.status !== "active";
       tg.addEventListener("click", () => copy(item.link, "Ссылка для Telegram скопирована", tg));
       buttons.append(send, tg);
       about.append(buttons);
@@ -1388,9 +1416,11 @@
       try {
         const message = $("[data-gift-message]").value.trim();
         const result = await api("/api/checkout", { code: `gift:${gift.term}`, method, design: gift.design, message, devices: giftItem.devices ?? null });
-        if (result.url) {
+        const paymentUrl = result.payment_url || result.url;
+        if (paymentUrl) {
+          memo(CHECKOUT_REQUEST_KEY, null);
           memo(PAY_KEY, { until: Date.now() + 15 * 60 * 1000, paid: me.data.paid_count || 0, kind: "gift", before: snapshot() });
-          location.assign(result.url);
+          location.assign(paymentUrl);
           return;
         }
         await done(button);
@@ -1825,25 +1855,14 @@
   // --- Старт: вошёл ли браузер раньше
 
   (async () => {
-    const giftNav = $('[data-tab-of="gifts"]');
-    if (giftNav) giftNav.remove();
-    const giftTile = $('a[href="/my/gifts"]');
-    if (giftTile) giftTile.remove();
     const balanceTile = $('[data-bal]')?.closest(".tile");
     if (balanceTile) balanceTile.remove();
     const balancePill = $("[data-balance]");
     if (balancePill) balancePill.remove();
-    const giftPage = $('[data-page="gifts"]');
-    if (giftPage) giftPage.remove();
-    const giftOpenPage = $('[data-page="gift"]');
-    if (giftOpenPage) giftOpenPage.remove();
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) memo(REF_KEY, ref);
     if (normalizePath(location.pathname) === pagePath("gift") && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
     if (resetToken) return step("reset", { push: false });
-    if (normalizePath(location.pathname) === pagePath("gift") || normalizePath(location.pathname) === pagePath("gifts")) {
-      history.replaceState({}, "", HOME);
-    }
     try {
       await enter();
     } catch (failure) {
