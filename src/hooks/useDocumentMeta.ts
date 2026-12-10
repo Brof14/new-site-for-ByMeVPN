@@ -11,7 +11,7 @@ interface PageMeta {
 }
 
 const ORIGIN = window.location.origin;
-const OG_IMAGE = `${ORIGIN}/img/og.jpg?v=2`;
+const OG_IMAGE = `${ORIGIN}/img/bymevpn-og.svg?v=1`;
 
 const PAGES: Record<string, PageMeta> = {
   home: {
