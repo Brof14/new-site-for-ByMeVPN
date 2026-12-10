@@ -1,4 +1,4 @@
-/* LargoVPN — мини-приложение: главная, подключение, продление, пополнение, устройства, подарки,
+/* ByMeVPN — мини-приложение: главная, подключение, продление, пополнение, устройства, подарки,
    приглашения, уведомления и помощь.
    Данные — с нашего сервера (/api/...) по подписи Telegram, без счётчиков и трекеров. */
 (() => {
@@ -6,8 +6,8 @@
 
   const tg = window.Telegram && window.Telegram.WebApp;
   const $ = (sel, root = document) => root.querySelector(sel);
-  const BG = "#0b0f0c";
-  const ACCENT = "#7deb9a";
+  const BG = "#07111d";
+  const ACCENT = "#6be6bc";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function show(name) {
@@ -22,7 +22,7 @@
   // Личный кабинет на сайте (shell.js): вход через бота, сессия в cookie
   const web = tg.initData === "web";
   // Кабинет на сайте: my. рядом с адресом приложения (app.), на стенде — боевой адрес
-  const SITE_HOST = location.hostname.startsWith("app.") ? `my.${location.hostname.slice(4)}` : "my.largovpn.info";
+  const SITE_HOST = location.hostname.startsWith("app.") ? `my.${location.hostname.slice(4)}` : location.hostname;
 
   // Шапка, фон и нижняя полоса Telegram — в цвет приложения
   tg.ready();
@@ -553,7 +553,7 @@
   function secondButton(text, action = null) {
     secondAction = action;
     if (!canPair) return;
-    if (text) buttons(() => tg.SecondaryButton.setParams({ text, color: "#19211b", text_color: "#f1f4ef", position: "left", is_active: true, is_visible: true }));
+    if (text) buttons(() => tg.SecondaryButton.setParams({ text, color: "#142638", text_color: "#f3f7fb", position: "left", is_active: true, is_visible: true }));
     else buttons(() => tg.SecondaryButton.hide());
   }
   // Пора продлевать: подписка закончилась или вот-вот закончится
@@ -1387,11 +1387,11 @@
 
   // Маленький праздник: сколько дней человек с нами. Каждая отметка показывается один раз
   const MILESTONES = [
-    [30, "30 дней с LargoVPN"],
-    [90, "90 дней с LargoVPN"],
-    [180, "Полгода с LargoVPN"],
-    [365, "Год с LargoVPN"],
-    [730, "Два года с LargoVPN"],
+    [30, "30 дней с ByMeVPN"],
+    [90, "90 дней с ByMeVPN"],
+    [180, "Полгода с ByMeVPN"],
+    [365, "Год с ByMeVPN"],
+    [730, "Два года с ByMeVPN"],
   ];
 
   function celebrate() {
@@ -1410,10 +1410,10 @@
   // --- Большие моменты: первое подключение, оплата, активация подарка
 
   const momentBox = $("[data-moment]");
-  const MOMENT_HEADER = "#17402c"; // Верх заливки: шапка Telegram сливается с ней
+  const MOMENT_HEADER = "#102b3b"; // Верх заливки: шапка Telegram сливается с ней
   const CONFETTI = {
-    green: ["#7deb9a", "#f1f4ef", "#ffc266", "#3fbf7f"],
-    silver: ["#f1f4ef", "#c8d2d8", "#8fa0aa", "#7deb9a"],
+    green: ["#6be6bc", "#f3f7fb", "#ffc266", "#3fbf7f"],
+    silver: ["#f3f7fb", "#c8d2d8", "#8fa0aa", "#6be6bc"],
     gold: ["#ffd878", "#f6e3a1", "#c9a24a", "#ffffff"],
   };
 
@@ -2127,7 +2127,7 @@
 
   // Отправка простой ссылкой: запасной путь, если карта сообщением не ушла
   function shareLink(gift) {
-    const text = "Дарю тебе подписку LargoVPN! Открой подарочную карту.";
+    const text = "Дарю тебе подписку ByMeVPN! Открой подарочную карту.";
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(gift.link)}&text=${encodeURIComponent(text)}`);
   }
 
@@ -2998,7 +2998,7 @@
     const sure = await ask("Отправить ссылку на вашу подписку? Близкий человек займёт одно из ваших мест. Отправляйте только тому, кому доверяете.", "Отправить");
     if (!sure) return;
     const link = `${location.origin}/happ.html?family=1#${encodeURIComponent(sub.url)}`;
-    const text = "Подключаю тебя к LargoVPN. Открой ссылку и следуй подсказкам:";
+    const text = "Подключаю тебя к ByMeVPN. Открой ссылку и следуй подсказкам:";
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
   }
 
@@ -3336,7 +3336,7 @@
 
   // Друг получает картинку с лягушкой и кнопку, а не голую ссылку
   function inviteByLink(link) {
-    const text = "Попробуй LargoVPN: первые три дня бесплатно.";
+    const text = "Попробуй ByMeVPN: первые три дня бесплатно.";
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
   }
 
@@ -3560,7 +3560,7 @@
   for (const button of document.querySelectorAll("[data-support]")) {
     button.addEventListener("click", () => {
       haptic();
-      tg.openTelegramLink("https://t.me/largovpnsupport");
+      tg.openTelegramLink("https://t.me/ByMeVPNSupportBot");
     });
   }
   // --- Настройки
@@ -3644,7 +3644,7 @@
 
   // Итог объединения с аккаунтом по почте (bot/services/merge.py) — в окне подтверждения
   function mergeText(m) {
-    const lines = [`У почты ${m.email} уже есть свой аккаунт LargoVPN. Объединим его с этим:`];
+    const lines = [`У почты ${m.email} уже есть свой аккаунт ByMeVPN. Объединим его с этим:`];
     if (m.days) lines.push(`• подписка: ${m.days} ${plural(m.days, "день", "дня", "дней")} — дни сложатся`);
     if (m.balance_kop) lines.push(`• баланс: ${rub(m.balance_kop).replace(" ₽", "\u00a0₽")}`);
     if (m.replaced_email) lines.push(`• входить по почте ${m.email} вместо ${m.replaced_email}`);
