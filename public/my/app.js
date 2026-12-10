@@ -698,7 +698,7 @@
       title.textContent = data.trial_available ? "Три дня бесплатно" : "Выберите срок";
       text.textContent = data.trial_available
         ? "Попробуйте все страны без оплаты. Подписка не продлевается сама."
-        : `Подписка от ${data.month_rub} ₽ в месяц: 3 устройства и трафик без лимита.`;
+        : `Подписка от ${data.month_rub} ₽ в месяц: 2 устройства и трафик без лимита.`;
       actions.replaceChildren(
         ...(data.trial_available ? [actionButton("Попробовать бесплатно", { onClick: startTrial })] : []),
         actionButton(`Выбрать срок${data.trial_available ? "" : ` от ${data.month_rub} ₽`}`, { href: pagePath("pay"), ghost: data.trial_available }),
@@ -709,14 +709,11 @@
     for (const button of $$("[data-copy]")) button.hidden = !sub;
 
     // Плитки
-    const limit = sub ? sub.devices_limit || 3 : 3;
+    const limit = sub ? sub.devices_limit || 2 : 2;
     const count = sub ? sub.devices : 0;
-    $("[data-dev-count]").textContent = `${count} из ${limit}`;
-    $("[data-dev-dots]").replaceChildren(...Array.from({ length: limit }, (_, i) => el("i", i < count ? {} : { class: "off" })));
-    $("[data-dev-names]").textContent = count ? "Посмотреть и отвязать" : "Пока ни одного";
-    countUp($("[data-bal]"), data.balance_kop, rubRolling(data.balance_kop));
-    const months = Math.floor(data.balance_kop / 100 / data.month_rub);
-    $("[data-bal-note]").textContent = months > 0 ? `Хватит на ${months} ${plural(months, "месяц", "месяца", "месяцев")}` : "Можно оплатить подписку";
+    $("[data-dev-count]").textContent = count == null ? `— из ${limit}` : `${count} из ${limit}`;
+    $("[data-dev-dots]").replaceChildren(...Array.from({ length: limit }, (_, i) => el("i", count != null && i < count ? {} : { class: "off" })));
+    $("[data-dev-names]").textContent = count == null ? "Сверьте список в разделе «Подключение»" : count ? "Посмотреть и отвязать" : "Пока ни одного";
     const invited = data.friends.invited;
     $("[data-friends]").textContent = data.friends.earned_kop > 0 ? `+${rub(data.friends.earned_kop)}` : `${invited} ${plural(invited, "друг", "друга", "друзей")}`;
     $("[data-friends-note]").textContent = data.friends.earned_kop > 0
@@ -831,7 +828,7 @@
   });
 
   const tvForm = $("[data-tv-form]");
-  tvForm.remove();
+  if (tvForm) tvForm.closest(".block")?.remove();
   tvForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = tvForm.elements.code;
@@ -1084,7 +1081,7 @@
   });
 
   const topupForm = $("[data-topup-form]");
-  topupForm.remove();
+  if (topupForm) topupForm.closest(".block")?.remove();
   topupForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const { min, max } = pay.tariffs.topup;
@@ -1798,6 +1795,12 @@
   (async () => {
     const giftNav = $('[data-tab-of="gifts"]');
     if (giftNav) giftNav.remove();
+    const giftTile = $('a[href="/my/gifts"]');
+    if (giftTile) giftTile.remove();
+    const balanceTile = $('[data-bal]')?.closest(".tile");
+    if (balanceTile) balanceTile.remove();
+    const balancePill = $("[data-balance]");
+    if (balancePill) balancePill.remove();
     const giftPage = $('[data-page="gifts"]');
     if (giftPage) giftPage.remove();
     const giftOpenPage = $('[data-page="gift"]');
