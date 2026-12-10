@@ -83,14 +83,14 @@
   const memo = {
     get(key) {
       try {
-        return localStorage.getItem(`largo:${key}`);
+        return localStorage.getItem(`bymevpn:${key}`);
       } catch (_) {
         return null;
       }
     },
     set(key, value) {
       try {
-        localStorage.setItem(`largo:${key}`, value);
+        localStorage.setItem(`bymevpn:${key}`, value);
       } catch (_) {
         // Не запомнили — не страшно
       }
