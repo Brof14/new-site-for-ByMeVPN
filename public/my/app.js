@@ -829,7 +829,7 @@
   });
 
   const tvForm = $("[data-tv-form]");
-  tvForm.hidden = true;
+  tvForm.remove();
   tvForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const field = tvForm.elements.code;
@@ -957,7 +957,7 @@
       rows.push(["Итого", `${quote.rub.toLocaleString("ru-RU")} ₽`, "bill__total"]);
       for (const [method, name] of [["yookassa", "YooKassa"], ["crypto", "CryptoBot"]]) {
         const p = quote.pay[method];
-        if (p && data.methods[method]) rows.push([`${name}, с комиссией ${rub(p.fee_kop)}`, rub(p.total_kop), ""]);
+        if (p && data.methods[method]) rows.push([name, rub(p.total_kop), ""]);
       }
       bill.replaceChildren(...rows.flatMap(([title, value, mark]) => {
         const dt = el("dt", mark ? { class: mark } : {}, title);
@@ -1082,7 +1082,7 @@
   });
 
   const topupForm = $("[data-topup-form]");
-  topupForm.hidden = true;
+  topupForm.remove();
   topupForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const { min, max } = pay.tariffs.topup;
@@ -1475,17 +1475,17 @@
     $("[data-pr-email]").textContent = email
       ? `Аккаунт зарегистрирован на ${email}.`
       : "Для этого аккаунта используется вход через Telegram.";
-    emailForm.hidden = true;
-    emailCodeForm.hidden = true;
-    passForm.hidden = true;
+    emailForm.remove();
+    emailCodeForm.remove();
+    passForm.remove();
     $("[data-pr-pass-title]").textContent = "Пароль";
     $("[data-pr-pass-note]").textContent = "Управление паролем доступно через восстановление доступа на экране входа.";
     $("[data-pr-telegram]").textContent = telegram
       ? "Telegram подключён. Через него можно безопасно входить в ByMeVPN."
       : "Для аккаунта не найден привязанный Telegram.";
-    $("[data-pr-link]").hidden = true;
-    $("[data-pr-linking]").hidden = true;
-    $("[data-logout-all]").hidden = true;
+    $("[data-pr-link]").remove();
+    $("[data-pr-linking]").remove();
+    $("[data-logout-all]").remove();
   }
 
   // --- Привязать Telegram: ссылка в бота и номер привязки. Номер только в памяти страницы и в
@@ -1795,11 +1795,11 @@
 
   (async () => {
     const giftNav = $('[data-tab-of="gifts"]');
-    if (giftNav) giftNav.hidden = true;
+    if (giftNav) giftNav.remove();
     const giftPage = $('[data-page="gifts"]');
-    if (giftPage) giftPage.hidden = true;
+    if (giftPage) giftPage.remove();
     const giftOpenPage = $('[data-page="gift"]');
-    if (giftOpenPage) giftOpenPage.hidden = true;
+    if (giftOpenPage) giftOpenPage.remove();
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) memo(REF_KEY, ref);
     if (normalizePath(location.pathname) === pagePath("gift") && giftCode(location.hash.slice(1))) memo(GIFT_KEY, giftCode(location.hash.slice(1)));
