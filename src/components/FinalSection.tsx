@@ -20,10 +20,10 @@ export function FinalSection({ frogSrc }: FinalSectionProps) {
         Без&nbsp;оплаты и&nbsp;привязки карты. Нужен только Telegram.
       </p>
       <div className="final__cta d2" data-reveal>
-        <a className="btn" href="https://t.me/largovpnsbot?start=site">
+        <a className="btn" href="https://t.me/ByMeVPNbot?start=site">
           Открыть бота
         </a>
-        <a className="link" href="https://t.me/vpnlargo">
+        <a className="link" href="https://t.me/ByMeVPN">
           Наша группа
         </a>
       </div>
