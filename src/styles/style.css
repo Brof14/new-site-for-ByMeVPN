@@ -195,6 +195,9 @@ h3 { font: 600 18px/1.3 var(--sans); }
 @keyframes letter-up { to { transform: none; } }
 @keyframes preloader-fallback { to { opacity: 0; visibility: hidden; } }
 
+/* Логотип — квадратный PNG на тёмной подложке: screen убирает фон и оставляет свечение щита */
+img[src$="bymevpn-logo.png"] { mix-blend-mode: screen; }
+
 /* --- Шапка */
 
 .top {

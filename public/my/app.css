@@ -67,6 +67,9 @@ button, input { font: inherit; color: inherit; }
 .error { min-height: 0; color: var(--danger); font-size: 14px; }
 .error:empty { display: none; }
 
+/* Логотип — квадратный PNG на тёмной подложке: screen убирает фон и оставляет свечение щита */
+img[src$="bymevpn-logo.png"] { mix-blend-mode: screen; }
+
 /* --- Карта подписки: фирменный переход navy → blue → cyan с мягким mint-свечением; серебро и золото — металл */
 .card {
   position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.586; border-radius: 22px; padding: 16px 18px; color: var(--text);
