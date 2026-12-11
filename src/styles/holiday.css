@@ -35,8 +35,7 @@ html.ny .hero > :not(.ny-snow):not(.ny-garland) { position: relative; z-index: 1
 html.ny .hero { padding-top: 150px; }
 @media (min-width: 720px) { html.ny .hero { padding-top: 170px; } }
 
-/* Новогодний Ларго на первом экране: картинки шире обычной лягушки */
-.hero__frog.is-ny { width: 44%; left: -20%; bottom: -10%; }
+
 
 /* Ветка с игрушкой на карточке «12 месяцев» — подарок себе на год */
 .ny-branch {

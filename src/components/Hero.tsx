@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 interface HeroProps {
   isHoliday: boolean;
-  heroStage: string;
 }
 
 const PHONE_SCREENS = [
@@ -32,7 +31,7 @@ interface BulbData {
   i: number;
 }
 
-export function Hero({ isHoliday, heroStage }: HeroProps) {
+export function Hero({ isHoliday }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const deviceRef = useRef<HTMLDivElement>(null);
   const garlandRef = useRef<HTMLDivElement>(null);
@@ -40,7 +39,6 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
 
   const [activeScreen, setActiveScreen] = useState(0);
   const [zoomed, setZoomed] = useState(false);
-  const [frogAnimatedSrc, setFrogAnimatedSrc] = useState<string | null>(null);
   const [garlandData, setGarlandData] = useState<{
     viewBox: string;
     pathD: string;
@@ -56,27 +54,6 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
     }, 3200);
     return () => clearInterval(id);
   }, []);
-
-  // Load animated frog when not holiday & not thrifty network
-  useEffect(() => {
-    if (isHoliday) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
-      .connection;
-    const thrifty = conn && (conn.saveData || /2g|3g/.test(conn.effectiveType || ''));
-    if (reduceMotion || thrifty) return;
-
-    const loadAnim = () => {
-      const img = new Image();
-      img.onload = () => setFrogAnimatedSrc('/img/frog-play.webp');
-      img.src = '/img/frog-play.webp';
-    };
-    if (document.readyState === 'complete') loadAnim();
-    else {
-      window.addEventListener('load', loadAnim, { once: true });
-      return () => window.removeEventListener('load', loadAnim);
-    }
-  }, [isHoliday]);
 
   // Phone scroll tilt
   useEffect(() => {
@@ -286,10 +263,10 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
         <h1 className="hero__brand">
           <img
             className="hero__mark"
-            src="/img/frog-head.webp"
-            alt=""
-            width={320}
-            height={320}
+            src="/img/bymevpn-logo.png"
+            alt="Логотип ByMeVPN"
+            width={128}
+            height={128}
             fetchPriority="high"
           />
           <span className="line">
@@ -359,23 +336,13 @@ export function Hero({ isHoliday, heroStage }: HeroProps) {
               </div>
             </div>
           </div>
-          {isHoliday ? (
-            <img
-              className="hero__frog is-ny"
-              src={`/img/ny/${heroStage || 'card'}.webp`}
-              alt="Лягушка Ларго готовится к Новому году"
-              width={305}
-              height={334}
-            />
-          ) : (
-            <img
-              className="hero__frog"
-              src={frogAnimatedSrc || '/img/frog-play-still.webp'}
-              alt="Лягушка Ларго играет на лютне"
-              width={305}
-              height={334}
-            />
-          )}
+          <img
+            className="hero__frog"
+            src="/img/bymevpn-logo.png"
+            alt="Логотип ByMeVPN"
+            width={128}
+            height={128}
+          />
         </div>
       </div>
     </section>

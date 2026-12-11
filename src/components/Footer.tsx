@@ -1,45 +1,21 @@
-import { useRef, useState } from 'react';
-
 interface FooterProps {
   isHoliday: boolean;
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
-const SLEEPY = ['Хр-р-р…', 'Ещё пять минут…', 'Тс-с, я сплю', 'Разбудите в понедельник'];
-
-export function Footer({ isHoliday, frogSrc }: FooterProps) {
-  const [bubbleText, setBubbleText] = useState<string | null>(null);
-  const turnRef = useRef(-1);
-  const timerRef = useRef(0);
-
-  const handleSleeperClick = () => {
-    turnRef.current = (turnRef.current + 1) % SLEEPY.length;
-    setBubbleText(SLEEPY[turnRef.current]);
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setBubbleText(null), 2400);
-  };
-
+export function Footer({ isHoliday, brandSrc }: FooterProps) {
   return (
     <footer className="foot">
-      <button
-        className="foot__sleeper"
-        type="button"
-        data-sleeper
-        aria-label="Спящая лягушка Ларго"
-        onClick={handleSleeperClick}
-      >
-        <span className="foot__bubble" data-sleeper-line hidden={bubbleText === null}>
-          {bubbleText}
-        </span>
+      <div className="foot__mark">
         <img
-          className="foot__frog"
-          src={frogSrc('/img/frog-sleep.webp')}
-          alt=""
-          width={860}
-          height={613}
+          className="foot__logo"
+          src={brandSrc('/img/bymevpn-logo.png')}
+          alt="Логотип ByMeVPN"
+          width={128}
+          height={128}
           loading="lazy"
         />
-      </button>
+      </div>
       <a className="logo" href="#top">
         ByMe<span>VPN</span>
       </a>

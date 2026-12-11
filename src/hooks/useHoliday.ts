@@ -10,7 +10,7 @@ const STAGES: [Date, string][] = [
   [new Date(2027, 0, 1), 'footer'],
 ];
 
-const FROG_RE = /(^|\/)img\/frog-(cable|jump|pipe|play-still|shrug|sleep|wave)(-s)?\.webp/;
+const BRAND_MARK = '/img/bymevpn-logo.png';
 
 export function useHoliday(enabled = true) {
   const state = useMemo(() => {
@@ -38,10 +38,9 @@ export function useHoliday(enabled = true) {
     };
   }, [state.isHoliday]);
 
-  const frogSrc = (baseSrc: string) => {
-    if (!state.isHoliday) return baseSrc;
-    return baseSrc.replace(FROG_RE, '$1img/ny/frog-$2$3.webp');
-  };
+  // Every illustration slot now carries the ByMeVPN shield, including the
+  // holiday variant, so no mascot artwork is left anywhere on the site.
+  const brandSrc = () => BRAND_MARK;
 
-  return { ...state, frogSrc };
+  return { ...state, brandSrc };
 }

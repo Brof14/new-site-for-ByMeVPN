@@ -13,8 +13,8 @@ export function Preloader() {
 
     const firstVisit = () => {
       try {
-        const seen = sessionStorage.getItem('largo:seen');
-        sessionStorage.setItem('largo:seen', '1');
+        const seen = sessionStorage.getItem('bymevpn:seen');
+        sessionStorage.setItem('bymevpn:seen', '1');
         return !seen;
       } catch {
         return true;
@@ -115,12 +115,14 @@ export function Preloader() {
 
   return (
     <div className="preloader" ref={preloaderRef} data-preloader aria-hidden="true">
-      <p className="preloader__word">
-        <span>L</span>
-        <span>a</span>
-        <span>r</span>
-        <span>g</span>
-        <span>o</span>
+      <p className="preloader__word" aria-label="ByMeVPN">
+        <span>B</span>
+        <span>y</span>
+        <span>M</span>
+        <span>e</span>
+        <span>V</span>
+        <span>P</span>
+        <span>N</span>
       </p>
       <p className="preloader__count">
         <b ref={countRef} data-count>

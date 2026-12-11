@@ -679,7 +679,6 @@
     card.classList.remove("is-silver", "is-gold", "is-off");
     if (active && sub.tier !== "green") card.classList.add(`is-${sub.tier}`);
     if (!active) card.classList.add("is-off");
-    $("[data-pass-frog]").src = active ? "/img/frog-play-still.webp" : "/img/frog-sleep.webp";
     chip.className = `chip${!active ? " is-off" : sub.renew_soon ? " is-warn" : ""}`;
     chip.textContent = !sub ? "Нет подписки" : !active ? "Не активна" : trial ? "Пробный период" : "Активна";
     days.classList.toggle("is-text", !active);

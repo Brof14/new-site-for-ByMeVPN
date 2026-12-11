@@ -3,10 +3,10 @@ import { TARIFFS, TIER_NAMES, type TierColor } from '../data/siteData';
 
 interface PricesSectionProps {
   isHoliday: boolean;
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
-export function PricesSection({ isHoliday, frogSrc }: PricesSectionProps) {
+export function PricesSection({ isHoliday, brandSrc }: PricesSectionProps) {
   const [pickedIndex, setPickedIndex] = useState(3); // 12 months default
   const [sheenKey, setSheenKey] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -212,10 +212,10 @@ export function PricesSection({ isHoliday, frogSrc }: PricesSectionProps) {
                 <small data-tier-name>{TIER_NAMES[tier]}</small>
               </div>
               <img
-                src={frogSrc('/img/frog-play-still.webp')}
+                src={brandSrc('/img/bymevpn-logo.png')}
                 alt=""
-                width={305}
-                height={334}
+                width={128}
+                height={128}
                 loading="lazy"
               />
               <div className="tier__text">

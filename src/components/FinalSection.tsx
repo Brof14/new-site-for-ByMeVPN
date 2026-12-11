@@ -1,16 +1,16 @@
 interface FinalSectionProps {
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
-export function FinalSection({ frogSrc }: FinalSectionProps) {
+export function FinalSection({ brandSrc }: FinalSectionProps) {
   return (
     <section className="final">
       <img
         className="final__frog"
-        src={frogSrc('/img/frog-wave.webp')}
-        alt=""
-        width={674}
-        height={861}
+        src={brandSrc('/img/bymevpn-logo.png')}
+        alt="Логотип ByMeVPN"
+        width={128}
+        height={128}
         loading="lazy"
         data-reveal
         data-drift

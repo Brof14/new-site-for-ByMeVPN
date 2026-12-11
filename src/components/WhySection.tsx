@@ -1,8 +1,8 @@
 interface WhySectionProps {
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
-export function WhySection({ frogSrc }: WhySectionProps) {
+export function WhySection({ brandSrc }: WhySectionProps) {
   return (
     <section className="why" id="why">
       <p className="eyebrow" data-reveal>
@@ -16,10 +16,10 @@ export function WhySection({ frogSrc }: WhySectionProps) {
             <p>Подписка не&nbsp;продлится сама. Напомним за&nbsp;3&nbsp;дня и&nbsp;за&nbsp;день, а&nbsp;решать вам.</p>
           </div>
           <img
-            src={frogSrc('/img/frog-pipe.webp')}
-            alt="Маскот ByMeVPN"
-            width={860}
-            height={624}
+            src={brandSrc('/img/bymevpn-logo.png')}
+            alt="Логотип ByMeVPN"
+            width={128}
+            height={128}
             loading="lazy"
             data-drift
           />

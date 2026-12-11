@@ -60,7 +60,7 @@ export function App() {
   }, []);
 
   const isHome = route === 'home';
-  const { isHoliday, heroStage, frogSrc } = useHoliday(isHome);
+  const { isHoliday, brandSrc } = useHoliday(isHome);
   useSiteEffects(isHome);
   useDocumentMeta(route);
 
@@ -82,15 +82,15 @@ export function App() {
       </a>
       <Header />
       <main id="main">
-        <Hero isHoliday={isHoliday} heroStage={heroStage} />
-        <WhySection frogSrc={frogSrc} />
-        <StepsSection frogSrc={frogSrc} />
-        <PricesSection isHoliday={isHoliday} frogSrc={frogSrc} />
-        <GiftSection frogSrc={frogSrc} />
-        <FaqSection frogSrc={frogSrc} />
-        <FinalSection frogSrc={frogSrc} />
+        <Hero isHoliday={isHoliday} />
+        <WhySection brandSrc={brandSrc} />
+        <StepsSection brandSrc={brandSrc} />
+        <PricesSection isHoliday={isHoliday} brandSrc={brandSrc} />
+        <GiftSection brandSrc={brandSrc} />
+        <FaqSection brandSrc={brandSrc} />
+        <FinalSection brandSrc={brandSrc} />
       </main>
-      <Footer isHoliday={isHoliday} frogSrc={frogSrc} />
+      <Footer isHoliday={isHoliday} brandSrc={brandSrc} />
       <StickyCta />
     </>
   );

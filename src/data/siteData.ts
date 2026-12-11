@@ -276,9 +276,6 @@ export const TIER_NAMES: Record<TierColor, string> = {
 
 export interface GiftCardItem {
   variant: 'friend' | 'thanks' | 'largo' | 'birthday';
-  frog: string;
-  width: number;
-  height: number;
   label: string;
   term: string;
   wish: string;
@@ -287,36 +284,24 @@ export interface GiftCardItem {
 export const GIFT_CARDS: GiftCardItem[] = [
   {
     variant: 'friend',
-    frog: '/img/frog-pipe.webp',
-    width: 860,
-    height: 624,
     label: 'Просто так',
     term: '1\u00a0месяц',
     wish: 'Просто так. Пусть всё открывается с первого раза',
   },
   {
     variant: 'thanks',
-    frog: '/img/frog-wave.webp',
-    width: 674,
-    height: 861,
     label: 'Спасибо',
     term: '3\u00a0месяца',
     wish: 'Спасибо, что ты рядом!',
   },
   {
     variant: 'largo',
-    frog: '/img/frog-play-still.webp',
-    width: 305,
-    height: 334,
     label: 'Подарочная карта',
     term: '6\u00a0месяцев',
     wish: 'Хорошего интернета и спокойных вечеров',
   },
   {
     variant: 'birthday',
-    frog: '/img/frog-jump.webp',
-    width: 811,
-    height: 860,
     label: 'С\u00a0днём рождения',
     term: '12\u00a0месяцев',
     wish: 'С днём рождения! Пусть всё работает и никогда не подводит',

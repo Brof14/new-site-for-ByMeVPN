@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FAQ_ITEMS } from '../data/siteData';
 
 interface FaqSectionProps {
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е');
@@ -43,7 +43,7 @@ function HighlightedText({ text, words }: { text: string; words: string[] }) {
   return <>{parts}</>;
 }
 
-export function FaqSection({ frogSrc }: FaqSectionProps) {
+export function FaqSection({ brandSrc }: FaqSectionProps) {
   const [query, setQuery] = useState('');
   const [openMap, setOpenMap] = useState<Record<number, boolean>>({});
   const autoOpenedRef = useRef<Record<number, boolean>>({});
@@ -171,11 +171,11 @@ export function FaqSection({ frogSrc }: FaqSectionProps) {
       </div>
 
       <div className="faq__empty" data-faq-empty hidden={!(words.length && shownCount === 0)}>
-        <img src={frogSrc('/img/frog-shrug.webp')} alt="" width={860} height={836} loading="lazy" />
+        <img src={brandSrc('/img/bymevpn-logo.png')} alt="Логотип ByMeVPN" width={128} height={128} loading="lazy" />
         <p>
           Такого вопроса пока нет.
           <br />
-          <a href="https://t.me/largovpnsupport">Спросите в&nbsp;поддержке</a>
+          <a href="https://t.me/ByMeVPNSupportBot">Спросите в&nbsp;поддержке</a>
         </p>
       </div>
     </section>

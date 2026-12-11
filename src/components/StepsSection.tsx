@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { OS_TABS, type OsKey, PANELS_BY_OS, STEPS_BY_OS } from '../data/siteData';
 
 interface StepsSectionProps {
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
 function detectOS(): OsKey | null {
@@ -16,13 +16,13 @@ function detectOS(): OsKey | null {
   return null;
 }
 
-const STEP_FROGS = [
-  { src: '/img/frog-sleep.webp', w: 860, h: 613, delay: '' },
-  { src: '/img/frog-wave.webp', w: 674, h: 861, delay: 'd1' },
-  { src: '/img/frog-jump.webp', w: 811, h: 860, delay: 'd2' },
+const STEP_MARKS = [
+  { delay: '' },
+  { delay: 'd1' },
+  { delay: 'd2' },
 ];
 
-export function StepsSection({ frogSrc }: StepsSectionProps) {
+export function StepsSection({ brandSrc }: StepsSectionProps) {
   const [selectedOs, setSelectedOs] = useState<OsKey>(() => detectOS() ?? 'ios');
   const [detected] = useState<boolean>(() => detectOS() !== null);
   const [winArm64, setWinArm64] = useState(false);
@@ -176,7 +176,7 @@ export function StepsSection({ frogSrc }: StepsSectionProps) {
 
       <ol className="steps__list" ref={listRef}>
         {steps.map((step, index) => {
-          const frog = STEP_FROGS[index];
+          const mark = STEP_MARKS[index];
           return (
             <li
               key={index}
@@ -184,14 +184,14 @@ export function StepsSection({ frogSrc }: StepsSectionProps) {
                 stepItemRefs.current[index] = el;
               }}
               data-reveal
-              className={frog.delay || undefined}
+              className={mark.delay || undefined}
             >
               <img
                 className="steps__frog"
-                src={frogSrc(frog.src)}
-                alt=""
-                width={frog.w}
-                height={frog.h}
+                src={brandSrc('/img/bymevpn-logo.png')}
+                alt="Логотип ByMeVPN"
+                width={128}
+                height={128}
                 loading="lazy"
                 data-drift
               />

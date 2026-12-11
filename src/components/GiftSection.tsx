@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { GIFT_CARDS } from '../data/siteData';
 
 interface GiftSectionProps {
-  frogSrc: (baseSrc: string) => string;
+  brandSrc: (baseSrc: string) => string;
 }
 
-export function GiftSection({ frogSrc }: GiftSectionProps) {
+export function GiftSection({ brandSrc }: GiftSectionProps) {
   const fanRef = useRef<HTMLDivElement>(null);
   const [fanOpen, setFanOpen] = useState(false);
   const [flippedMap, setFlippedMap] = useState<Record<number, boolean>>({});
@@ -76,10 +76,10 @@ export function GiftSection({ frogSrc }: GiftSectionProps) {
                   <i className="fcard__chip" />
                 </div>
                 <img
-                  src={frogSrc(card.frog)}
-                  alt=""
-                  width={card.width}
-                  height={card.height}
+                  src={brandSrc('/img/bymevpn-logo.png')}
+                  alt="Логотип ByMeVPN"
+                  width={128}
+                  height={128}
                   loading="lazy"
                 />
                 <div className="fcard__text">
