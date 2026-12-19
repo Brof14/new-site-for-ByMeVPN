@@ -100,6 +100,19 @@ try {
     assert.match(response.body, expected, `asset ${host}${path}: wrong content`);
   }
 
+  const cabinet = await request('/my/', 'my.bymevpn.duckdns.org');
+  assertOk(cabinet, 'passwordless cabinet document');
+  assert.match(cabinet.body, /data-form="account"/);
+  assert.match(cabinet.body, /data-form="code"/);
+  assert.match(cabinet.body, /autocomplete="one-time-code"/);
+  assert.doesNotMatch(cabinet.body, /type="password"|data-pr-pass|data-step="forgot"|data-step="reset"/);
+
+  const cabinetJs = await request('/my/app.js', 'my.bymevpn.duckdns.org');
+  assertOk(cabinetJs, 'passwordless cabinet JavaScript');
+  assert.match(cabinetJs.body, /auth\/email\/verify-code/);
+  assert.match(cabinetJs.body, /auth\/email\/resend-code/);
+  assert.doesNotMatch(cabinetJs.body, /auth\/password-reset|data-pr-pass|handlePasswordReset|state\.password/);
+
   const logo = await request('/img/bymevpn-logo.png', 'my.bymevpn.duckdns.org');
   assertOk(logo, 'shared logo on my. host');
   assert.match(logo.contentType, /image\/png/, 'shared logo must be served as PNG');

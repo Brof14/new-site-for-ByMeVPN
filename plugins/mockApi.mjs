@@ -199,7 +199,7 @@ export function mockApiPlugin() {
     const method = String(req.method || "GET").toUpperCase();
     const body = method === "POST" || method === "PUT" || method === "PATCH" ? await readBody(req) : {};
 
-    // Mock API never confirms Telegram, password or email authentication.
+    // Mock API never confirms Telegram or email authentication.
     // Real authentication must be handled by the ByMeVPN backend.
     if (pathname === "/api/web/login" && (method === "POST" || method === "GET")) {
       sendJson(res, 503, { error: "Локальный mock API не поддерживает авторизацию. Подключите backend ByMeVPN." });
@@ -251,7 +251,6 @@ export function mockApiPlugin() {
       sendJson(res, 200, {
         email: "user@example.com",
         telegram: { id: 123456789, username: "bymevpnbot", first_name: "Demo" },
-        password: true,
       });
       return;
     }

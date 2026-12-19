@@ -1,5 +1,5 @@
-/* Личный кабинет ByMeVPN (my.<домен>): вход, регистрация, код из письма, сброс пароля, вход через
-   Telegram. Сервер — web/api.py и общий API мини-приложения. Каждый запрос несёт «Authorization: Web»,
+/* Личный кабинет ByMeVPN (my.<домен>): вход и регистрация по одноразовому коду из почты,
+   Telegram-вход и управление подпиской. Сессия лежит в HttpOnly cookie.
    а сессия лежит в cookie, которую скрипт не видит (HttpOnly). */
 (() => {
   "use strict";
@@ -53,8 +53,8 @@
     if (path === "/api/web/logout") return `${WEB_API}/auth/logout`;
     if (path === "/api/auth/login") return `${WEB_API}/auth/login`;
     if (path === "/api/auth/register") return `${WEB_API}/auth/register`;
-    if (path === "/api/auth/reset") return `${WEB_API}/auth/password-reset/request`;
-    if (path === "/api/auth/reset/confirm") return `${WEB_API}/auth/password-reset/confirm`;
+    if (path === "/api/auth/email/verify-code") return `${WEB_API}/auth/email/verify-code`;
+    if (path === "/api/auth/email/resend-code") return `${WEB_API}/auth/email/resend-code`;
     if (path === "/api/auth/profile") return `${WEB_API}/profile`;
     if (path === "/api/me") return `${WEB_API}/bootstrap`;
     if (path === "/api/devices") return `${WEB_API}/devices`;
@@ -148,7 +148,7 @@
     if (name !== "home") document.title = name === "auth" ? `${state.mode === "register" ? "Регистрация" : "Вход"} — ByMeVPN` : "ByMeVPN";
   }
 
-  // --- Шаги входа. Адрес страницы меняется вместе с шагом: «Назад» браузера возвращает на прошлый
+  // --- Шаги входа по email-коду. Адрес страницы меняется вместе с шагом.
 
   // Один кабинет работает и как /my/ на основном домене, и как корень my.<домен>.
   const ON_MY_SUBDOMAIN = location.hostname.startsWith("my.");
@@ -160,12 +160,12 @@
     if (path === "/my" || path === HOME) return "/";
     return path.startsWith("/my/") ? path.slice(3) : path;
   };
-  const PATHS = { login: pagePath("login"), register: pagePath("register"), forgot: pagePath("forgot"), telegram: pagePath("telegram"), reset: pagePath("reset") };
-  const STEP_OF_PATH = { "/": "login", [HOME]: "login", [BASE || "/"]: "login", [PATHS.login]: "login", [PATHS.register]: "register", [PATHS.forgot]: "forgot", [PATHS.telegram]: "telegram", [PATHS.reset]: "reset" };
+  const PATHS = { login: pagePath("login"), register: pagePath("register"), telegram: pagePath("telegram") };
+  const STEP_OF_PATH = { "/": "login", [HOME]: "login", [BASE || "/"]: "login", [PATHS.login]: "login", [PATHS.register]: "register", [PATHS.telegram]: "telegram" };
   // Корень кабинета зависит от хоста: / на my.<домен> и /my/ на основном домене.
   const isRootPath = (pathname = location.pathname) => pathname === "/" || pathname === HOME || pathname === BASE;
   const account = $('[data-form="account"]');
-  const state = { mode: "login", email: "", password: "", tgUntil: 0, tgBusy: false };
+  const state = { mode: "login", email: "", tgUntil: 0, tgBusy: false };
 
   // Шаг входа: тот, что был виден, сменяется новым с коротким движением
   function showStep(shown) {
@@ -202,10 +202,9 @@
     document.title = `${mode === "register" ? "Регистрация" : "Вход"} — ByMeVPN`;
     $("[data-title]").textContent = mode === "login" ? "Вход в ByMeVPN" : "Регистрация";
     $("[data-lead]").textContent = mode === "login"
-      ? "Подписка, оплата и устройства без Telegram"
-      : "Почта и пароль — и кабинет готов. Пробный период доступен при входе через Telegram";
-    $("[data-submit]").textContent = mode === "login" ? "Войти" : "Создать аккаунт";
-    account.elements.password.autocomplete = mode === "login" ? "current-password" : "new-password";
+      ? "Войдите по одноразовому коду из почты"
+      : "Создайте аккаунт и подтвердите почту одноразовым кодом";
+    $("[data-submit]").textContent = "Получить код";
   }
 
   for (const tab of $$("[data-tab]")) tab.addEventListener("click", () => step(tab.dataset.tab));
@@ -213,16 +212,6 @@
   addEventListener("popstate", () => {
     if (!$('[data-screen="auth"]').hidden) step(STEP_OF_PATH[location.pathname] || "login", { push: false });
   });
-
-  // «Показать» пароль
-  for (const eye of $$("[data-eye]")) {
-    eye.addEventListener("click", () => {
-      const field = eye.previousElementSibling;
-      const show = field.type === "password";
-      field.type = show ? "text" : "password";
-      eye.textContent = show ? "Скрыть" : "Показать";
-    });
-  }
 
   function busy(button, on) {
     button.disabled = on;
@@ -261,65 +250,57 @@
     }
   }
 
-  // --- Вход и регистрация
+  // --- Passwordless email sign-in and first-time registration
 
   account.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const { email, password, consent } = account.elements;
+    const { email, consent } = account.elements;
     const error = $("[data-error]", account);
     error.textContent = "";
-    if (!email.value.trim()) return failed(account, new Error("Введите почту."), email);
-    if (password.value.length < 10 && state.mode === "register") return failed(account, new Error("Пароль — не короче 10 знаков."), password);
-    if (!password.value) return failed(account, new Error("Введите пароль."), password);
-    if (state.mode === "register" && !consent.checked) return failed(account, new Error("Отметьте согласие с условиями."));
+    const normalizedEmail = email.value.trim().toLowerCase();
+    if (!normalizedEmail) return failed(account, new Error("Введите почту."), email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return failed(account, new Error("Проверьте адрес почты."), email);
+    }
+    if (state.mode === "register" && !consent.checked) {
+      return failed(account, new Error("Отметьте согласие с условиями."));
+    }
+
     const button = $("[data-submit]");
     busy(button, true);
     try {
-      if (state.mode === "login") {
-        await api("/api/auth/login", { email: email.value, password: password.value });
-        await enter();
-      } else {
-        state.email = email.value.trim();
-        state.password = password.value;
-        const signup = await sendSignup();
-        if (signup.verification_required) {
-          state.password = "";
-          showCode();
-        } else {
-          await enter();
-        }
-      }
+      state.email = normalizedEmail;
+      const route = state.mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      await api(route, { email: normalizedEmail });
+      showCode();
     } catch (failure) {
-      failed(account, failure, state.mode === "login" ? password : null);
+      failed(account, failure, email);
     } finally {
       busy(button, false);
     }
   });
 
-  async function sendSignup() {
-    const sent = await api("/api/auth/register", { email: state.email, password: state.password, consent: true });
-    if (sent.verification_required) resendTimer(0);
-    return sent;
-  }
-
-  // --- Код из письма
+  // --- Six-digit email code
 
   const codeForm = $('[data-form="code"]');
   const resend = $("[data-resend]");
-
-  function showCode() {
-    $("[data-code-lead]").textContent = `Отправили письмо на ${state.email}. Откройте его и нажмите ссылку подтверждения. Затем вернитесь в кабинет и обновите страницу.`;
-    codeForm.elements.code.value = "";
-    codeForm.elements.code.disabled = true;
-    otp.hidden = true;
-    $(".btn", codeForm).hidden = true;
-    resend.hidden = true;
-    showStep("code");
-  }
-
-  // Клетки повторяют поле: цифра на месте, мигающая черта — где будет следующая
   const otp = $("[data-otp]");
   const cells = $$(".otp__cells i", otp);
+  let verifyingCode = false;
+
+  function showCode() {
+    $("[data-code-lead]").textContent =
+      `Отправили шестизначный код на ${state.email}. Он действует 10 минут. Введите его здесь — ссылка не нужна.`;
+    codeForm.elements.code.value = "";
+    codeForm.elements.code.disabled = false;
+    otp.hidden = false;
+    $(".btn", codeForm).hidden = false;
+    resend.hidden = false;
+    resendTimer(60);
+    showStep("code");
+    codeForm.elements.code.focus();
+  }
+
   function paintCode() {
     const field = codeForm.elements.code;
     const digits = field.value.replace(/\D/g, "").slice(0, 6);
@@ -335,11 +316,12 @@
   }
   for (const type of ["input", "focus", "blur"]) codeForm.elements.code.addEventListener(type, paintCode);
 
+  let resendUntil = 0;
   function resendTimer(seconds) {
     clearInterval(resend.timer);
-    const until = Date.now() + seconds * 1000;
+    resendUntil = Date.now() + seconds * 1000;
     const tick = () => {
-      const left = Math.ceil((until - Date.now()) / 1000);
+      const left = Math.ceil((resendUntil - Date.now()) / 1000);
       resend.disabled = left > 0;
       resend.textContent = left > 0 ? `Отправить снова через ${left} с` : "Отправить снова";
       if (left <= 0) clearInterval(resend.timer);
@@ -349,31 +331,39 @@
   }
 
   resend.addEventListener("click", async () => {
-    resend.disabled = true;
+    if (resend.disabled) return;
+    busy(resend, true);
     try {
-      await sendSignup();
+      await api("/api/auth/email/resend-code", { email: state.email });
+      codeForm.elements.code.value = "";
+      paintCode();
+      resendTimer(60);
     } catch (failure) {
       failed(codeForm, failure);
       resend.disabled = false;
+    } finally {
+      busy(resend, false);
+      resend.disabled = Date.now() < resendUntil;
     }
   });
 
   async function confirmCode() {
     const field = codeForm.elements.code;
     const code = field.value.replace(/\D/g, "");
-    if (code.length !== 6) return;
+    if (code.length !== 6 || verifyingCode) return;
     const button = $(".btn", codeForm);
+    verifyingCode = true;
     busy(button, true);
     try {
-      await api("/api/auth/register/confirm", { email: state.email, code, ref: memo(REF_KEY) || undefined });
+      await api("/api/auth/email/verify-code", { email: state.email, code });
       memo(REF_KEY, null);
-      state.password = "";
       await enter();
     } catch (failure) {
       field.value = "";
       paintCode();
       failed(codeForm, failure, field);
     } finally {
+      verifyingCode = false;
       busy(button, false);
     }
   }
@@ -381,56 +371,9 @@
     event.preventDefault();
     confirmCode();
   });
-  // Шесть цифр — подтверждаем сами: код из подсказки над клавиатурой вставляется целиком
+  // Автоподтверждение после ввода шестой цифры, включая вставку из подсказки почтового клиента.
   codeForm.elements.code.addEventListener("input", () => {
     if (codeForm.elements.code.value.replace(/\D/g, "").length === 6) confirmCode();
-  });
-
-  // --- Забыли пароль
-
-  const forgot = $('[data-form="forgot"]');
-  forgot.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const email = forgot.elements.email.value.trim();
-    if (!email) return failed(forgot, new Error("Введите почту."), forgot.elements.email);
-    const button = $(".btn", forgot);
-    busy(button, true);
-    try {
-      await api("/api/auth/reset", { email });
-      $("[data-sent-lead]").textContent = `Если ${email} зарегистрирована, ссылка для нового пароля уже в письме. Она действует 30 минут`;
-      showStep("forgot-sent");
-    } catch (failure) {
-      failed(forgot, failure);
-    } finally {
-      busy(button, false);
-    }
-  });
-  // Почта из формы входа переезжает в «Забыли пароль», чтобы не вводить её дважды
-  $('[data-go="forgot"]').addEventListener("click", () => {
-    forgot.elements.email.value = account.elements.email.value;
-  });
-
-  // --- Новый пароль по ссылке из письма
-
-  const reset = $('[data-form="reset"]');
-  // Токен — после #: эта часть адреса не уходит на сервер и в журналы. Сразу убираем его из адреса
-  const resetToken = normalizePath(location.pathname) === PATHS.reset ? location.hash.slice(1) : "";
-  if (resetToken) history.replaceState({ step: "reset" }, "", PATHS.reset);
-
-  reset.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const field = reset.elements.password;
-    if (field.value.length < 10) return failed(reset, new Error("Пароль — не короче 10 знаков."), field);
-    const button = $(".btn", reset);
-    busy(button, true);
-    try {
-      await api("/api/auth/reset/confirm", { token: resetToken, password: field.value });
-      await enter();
-    } catch (failure) {
-      failed(reset, failure, field);
-    } finally {
-      busy(button, false);
-    }
   });
 
   // --- Вход через Telegram: ссылка в бота готовится заранее и стоит в настоящей ссылке — по нажатию
@@ -1523,7 +1466,6 @@
 
   const emailForm = $("[data-pr-email-form]");
   const emailCodeForm = $("[data-pr-code-form]");
-  const passForm = $("[data-pr-pass-form]");
   let newEmail = "";
 
   let linking = null; // привязка Telegram, пока ждём кнопку в боте: { token, until }
@@ -1535,11 +1477,6 @@
       : "Для этого аккаунта используется вход через Telegram.";
     emailForm.remove();
     emailCodeForm.remove();
-    passForm.remove();
-    $("[data-pr-pass-title]").textContent = "Пароль";
-    $("[data-pr-pass-note]").textContent = email
-      ? "Пароль можно восстановить по этой почте на экране входа."
-      : "Для этого аккаунта используется вход через Telegram; пароль не требуется.";
     $("[data-pr-telegram]").textContent = telegram
       ? "Telegram подключён. Через него можно безопасно входить в ByMeVPN."
       : "Для аккаунта не найден привязанный Telegram.";
@@ -1671,35 +1608,10 @@
     }
   });
 
-  passForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const error = $("[data-pr-pass-error]");
-    error.textContent = "";
-    const { old, new: fresh } = passForm.elements;
-    if (fresh.value.length < 8) {
-      error.textContent = "Пароль — не короче 8 знаков.";
-      return;
-    }
-    const button = $(".btn", passForm);
-    busy(button, true);
-    try {
-      await api("/api/auth/password", { old: old.value, new: fresh.value });
-      old.value = "";
-      fresh.value = "";
-      me.profile.password = true;
-      renderProfile();
-      toast("Пароль сохранён");
-    } catch (failure) {
-      error.textContent = failure.message;
-    } finally {
-      busy(button, false);
-    }
-  });
-
   $("[data-logout-all]").addEventListener("click", async (event) => {
     const sure = await ask({
       title: "Выйти на всех устройствах?",
-      text: "Включая этот браузер. Подписка и VPN на устройствах продолжат работать, войти снова можно по почте или через Telegram.",
+      text: "Включая этот браузер. Подписка и VPN на устройствах продолжат работать. Снова войти можно по коду из почты или через Telegram.",
       yes: "Выйти везде", danger: true,
     });
     if (!sure) return;
