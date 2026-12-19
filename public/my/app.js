@@ -316,11 +316,12 @@
   }
   for (const type of ["input", "focus", "blur"]) codeForm.elements.code.addEventListener(type, paintCode);
 
+  let resendUntil = 0;
   function resendTimer(seconds) {
     clearInterval(resend.timer);
-    const until = Date.now() + seconds * 1000;
+    resendUntil = Date.now() + seconds * 1000;
     const tick = () => {
-      const left = Math.ceil((until - Date.now()) / 1000);
+      const left = Math.ceil((resendUntil - Date.now()) / 1000);
       resend.disabled = left > 0;
       resend.textContent = left > 0 ? `Отправить снова через ${left} с` : "Отправить снова";
       if (left <= 0) clearInterval(resend.timer);
@@ -342,6 +343,7 @@
       resend.disabled = false;
     } finally {
       busy(resend, false);
+      resend.disabled = Date.now() < resendUntil;
     }
   });
 
