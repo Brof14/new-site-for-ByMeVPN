@@ -1,5 +1,5 @@
-/* Личный кабинет ByMeVPN (my.<домен>): вход, регистрация, код из письма, сброс пароля, вход через
-   Telegram. Сервер — web/api.py и общий API мини-приложения. Каждый запрос несёт «Authorization: Web»,
+/* Личный кабинет ByMeVPN (my.<домен>): вход и регистрация по одноразовому коду из почты,
+   Telegram-вход и управление подпиской. Сессия лежит в HttpOnly cookie.
    а сессия лежит в cookie, которую скрипт не видит (HttpOnly). */
 (() => {
   "use strict";
@@ -1464,7 +1464,6 @@
 
   const emailForm = $("[data-pr-email-form]");
   const emailCodeForm = $("[data-pr-code-form]");
-  const passForm = $("[data-pr-pass-form]");
   let newEmail = "";
 
   let linking = null; // привязка Telegram, пока ждём кнопку в боте: { token, until }
@@ -1476,11 +1475,6 @@
       : "Для этого аккаунта используется вход через Telegram.";
     emailForm.remove();
     emailCodeForm.remove();
-    passForm.remove();
-    $("[data-pr-pass-title]").textContent = "Пароль";
-    $("[data-pr-pass-note]").textContent = email
-      ? "Пароль можно восстановить по этой почте на экране входа."
-      : "Для этого аккаунта используется вход через Telegram; пароль не требуется.";
     $("[data-pr-telegram]").textContent = telegram
       ? "Telegram подключён. Через него можно безопасно входить в ByMeVPN."
       : "Для аккаунта не найден привязанный Telegram.";
@@ -1612,35 +1606,10 @@
     }
   });
 
-  passForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const error = $("[data-pr-pass-error]");
-    error.textContent = "";
-    const { old, new: fresh } = passForm.elements;
-    if (fresh.value.length < 8) {
-      error.textContent = "Пароль — не короче 8 знаков.";
-      return;
-    }
-    const button = $(".btn", passForm);
-    busy(button, true);
-    try {
-      await api("/api/auth/password", { old: old.value, new: fresh.value });
-      old.value = "";
-      fresh.value = "";
-      me.profile.password = true;
-      renderProfile();
-      toast("Пароль сохранён");
-    } catch (failure) {
-      error.textContent = failure.message;
-    } finally {
-      busy(button, false);
-    }
-  });
-
   $("[data-logout-all]").addEventListener("click", async (event) => {
     const sure = await ask({
       title: "Выйти на всех устройствах?",
-      text: "Включая этот браузер. Подписка и VPN на устройствах продолжат работать, войти снова можно по почте или через Telegram.",
+      text: "Включая этот браузер. Подписка и VPN на устройствах продолжат работать. Снова войти можно по коду из почты или через Telegram.",
       yes: "Выйти везде", danger: true,
     });
     if (!sure) return;
